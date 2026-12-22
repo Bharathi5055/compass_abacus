@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compass Abacus — Level 1: The First Voyage</title>
+  <meta name="description" content="Compass Abacus: Level 1 - The First Voyage. A nautical-themed educational maths game." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Ocean Map Background Layer -->
+  <div class="ocean-backdrop" aria-hidden="true">
+    <svg class="ocean-map-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="oceanGlow" cx="50%" cy="45%" r="65%">
+          <stop offset="0%" stop-color="#15436b" />
+          <stop offset="55%" stop-color="#0c2847" />
+          <stop offset="100%" stop-color="#061529" />
+        </radialGradient>
+
+        <linearGradient id="landGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#224a5e" stop-opacity="0.7" />
+          <stop offset="100%" stop-color="#132e42" stop-opacity="0.85" />
+        </linearGradient>
+
+        <pattern id="nauticalGrid" width="90" height="90" patternUnits="userSpaceOnUse">
+          <path d="M 90 0 L 0 0 0 90" fill="none" stroke="rgba(166, 216, 245, 0.08)" stroke-width="1" />
+          <circle cx="0" cy="0" r="1.5" fill="rgba(212, 162, 76, 0.18)" />
+        </pattern>
+      </defs>
+
+      <!-- Deep Sea Base -->
+      <rect width="1440" height="900" fill="url(#oceanGlow)" />
+      <!-- Latitude / Longitude Grid -->
+      <rect width="1440" height="900" fill="url(#nauticalGrid)" />
+
+      <!-- Rhumb Lines radiating from map corners -->
+      <g stroke="rgba(212, 162, 76, 0.11)" stroke-width="1">
+        <line x1="180" y1="220" x2="1440" y2="540" />
+        <line x1="180" y1="220" x2="960" y2="900" />
+        <line x1="180" y1="220" x2="1220" y2="0" />
+        <line x1="1260" y1="680" x2="0" y2="340" />
+        <line x1="1260" y1="680" x2="480" y2="0" />
+        <line x1="720" y1="450" x2="0" y2="120" />
+        <line x1="720" y1="450" x2="1440" y2="160" />
+        <line x1="720" y1="450" x2="260" y2="900" />
+        <line x1="720" y1="450" x2="1190" y2="900" />
+      </g>
+
+      <!-- Concentric Cartography Rings -->
+      <g fill="none" stroke="rgba(166, 216, 245, 0.07)" stroke-width="1.2">
+        <circle cx="720" cy="450" r="240" stroke-dasharray="6 10" />
+        <circle cx="720" cy="450" r="390" />
+        <circle cx="720" cy="450" r="560" stroke-dasharray="3 12" />
+      </g>
+
+      <!-- Stylized Archipelago Islands -->
+      <g fill="url(#landGrad)" stroke="rgba(212, 162, 76, 0.28)" stroke-width="1.5">
+        <!-- Northwest Island -->
+        <path d="M-20,160 Q85,120 140,185 T260,210 Q295,250 225,295 T80,310 Q15,280 -20,245 Z" />
+        <path d="M295,120 Q335,105 355,140 T315,175 Q275,165 295,120 Z" />
+        <!-- Northeast Reef -->
+        <path d="M1190,65 Q1285,30 1380,95 T1465,180 L1465,20 L1180,20 Z" />
+        <path d="M1120,145 Q1155,130 1170,165 T1125,195 Q1095,175 1120,145 Z" />
+        <!-- Southwest Harbour -->
+        <path d="M-15,720 Q110,660 195,735 T330,835 Q280,910 150,915 L-15,915 Z" />
+        <!-- Southeast Atoll -->
+        <path d="M1160,725 Q1255,665 1350,720 T1460,810 L1460,915 L1120,915 Q1115,790 1160,725 Z" />
+        <circle cx="1075" cy="770" r="18" />
+      </g>
+
+      <!-- Dotted Sea Voyage Route -->
+      <path
+        class="voyage-route-path"
+        d="M170,745 C310,610 420,660 545,515 C645,400 790,480 920,340 C1040,215 1170,255 1290,145"
+        fill="none"
+        stroke="rgba(244, 197, 102, 0.45)"
+        stroke-width="3"
+        stroke-dasharray="10 10"
+        stroke-linecap="round"
+      />
+
+      <!-- Waypoint Markers -->
+      <g fill="#f4c566" opacity="0.7">
+        <circle cx="170" cy="745" r="5" />
+        <circle cx="545" cy="515" r="4" />
+        <circle cx="920" cy="340" r="4" />
+        <path d="M1282,137 L1298,153 M1298,137 L1282,153" stroke="#f4c566" stroke-width="2.5" stroke-linecap="round" />
+      </g>
+
+      <!-- Subtle Wave Crests -->
+      <g class="wave-crests" fill="none" stroke="rgba(166, 216, 245, 0.14)" stroke-width="2" stroke-linecap="round">
+        <path d="M360,360 Q380,350 400,360 T440,360" />
+        <path d="M980,590 Q1000,580 1020,590 T1060,590" />
+        <path d="M470,760 Q490,750 510,760 T550,760" />
+        <path d="M840,180 Q860,170 880,180 T920,180" />
+      </g>
+    </svg>
+  <!-- Main Application Shell -->
+  <div class="app-shell">
+    <!-- Top Nautical Status Bar -->
+    <header class="top-bar">
+      <div class="voyage-pill">
+        <span class="voyage-dot" aria-hidden="true"></span>
+        <span id="topBarChartStatus">Chart I &bull; Calm Waters</span>
+      </div>
+      <div class="top-bar-actions">
+        <button
+          type="button"
+          id="btnQuickSound"
+          class="icon-badge-btn"
+          aria-label="Toggle sound effects"
+          title="Toggle Sound"
+        >
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path class="sound-waves" d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path class="sound-waves" d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="homeScreen" class="screen screen--active"></main>
+  </div>
+</body>
+</html>
