@@ -295,5 +295,118 @@
       </section>
     </main>
   </div>
+  <!-- INSTRUCTIONS MODAL (Captain's Log) -->
+  <div id="instructionsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="instructionsTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-kicker">Captain&rsquo;s Log</span>
+          <h2 id="instructionsTitle" class="modal-title">How to Play</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="instructionsModal" aria-label="Close instructions">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <ol class="instruction-list">
+          <li>
+            <span class="step-num">1</span>
+            <div>
+              <strong>Read the Chart Target</strong>
+              <p>Each leg of <em>The First Voyage</em> gives you a target number or nautical maths challenge to plot on your compass.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <div>
+              <strong>Slide the Abacus Beads</strong>
+              <p>Click or drag beads up and down across the <strong>Hundreds</strong>, <strong>Tens</strong>, and <strong>Ones</strong> rods to steer the azimuth needle.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <div>
+              <strong>Navigate Calm Waters</strong>
+              <p>Solve challenges accurately to steer your ship from island to island and earn brass compass stars.</p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="tip-banner">
+          <strong>Navigator&rsquo;s Tip:</strong> You can toggle bead value hints and adjust difficulty anytime in <em>Settings</em>.
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn--primary btn--small" data-close-modal="instructionsModal">Aye, Ready!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL (Ship's Cabin) -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-kicker">Ship&rsquo;s Cabin</span>
+          <h2 id="settingsTitle" class="modal-title">Voyage Settings</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="settingsModal" aria-label="Close settings">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <form id="settingsForm" class="settings-list">
+          <label class="setting-item" for="settingSound">
+            <div class="setting-info">
+              <span class="setting-name">Sound Effects</span>
+              <span class="setting-desc">Wooden bead clicks and brass compass chimes</span>
+            </div>
+            <input type="checkbox" id="settingSound" class="toggle-input" checked />
+            <span class="toggle-track" aria-hidden="true"></span>
+          </label>
+
+          <label class="setting-item" for="settingHints">
+            <div class="setting-info">
+              <span class="setting-name">Show Bead Values</span>
+              <span class="setting-desc">Display helpful place-value numbers on the abacus</span>
+            </div>
+            <input type="checkbox" id="settingHints" class="toggle-input" checked />
+            <span class="toggle-track" aria-hidden="true"></span>
+          </label>
+
+          <label class="setting-item" for="settingReducedMotion">
+            <div class="setting-info">
+              <span class="setting-name">Calm Sea Motion</span>
+              <span class="setting-desc">Reduce compass sway and background animations</span>
+            </div>
+            <input type="checkbox" id="settingReducedMotion" class="toggle-input" />
+            <span class="toggle-track" aria-hidden="true"></span>
+          </label>
+
+          <div class="setting-item setting-item--column">
+            <label class="setting-name" for="settingDifficulty">Voyage Difficulty</label>
+            <select id="settingDifficulty" class="nautical-select">
+              <option value="easy">Deckhand (Easy &bull; Numbers 1&ndash;20)</option>
+              <option value="normal">Navigator (Medium &bull; Numbers 1&ndash;50)</option>
+              <option value="hard">Captain (Challenge &bull; Numbers 1&ndash;99)</option>
+            </select>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer modal-footer--spread">
+        <button type="button" id="btnResetSettings" class="btn btn--ghost btn--small">Reset Defaults</button>
+        <button type="button" class="btn btn--primary btn--small" data-close-modal="settingsModal">Save &amp; Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts loaded in dependency order -->
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/compass.js"></script>
+  <script defer src="js/abacus.js"></script>
+  <script defer src="js/challenge.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/main.js"></script>
 </body>
 </html>
