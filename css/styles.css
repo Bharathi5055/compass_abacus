@@ -1740,3 +1740,320 @@ body.reduced-motion *::after {
   }
 }
 
+/* ==========================================================================
+   Level 3: Two-Column Place Value Lesson & Interactive Demos
+   ========================================================================== */
+.column-lesson-box {
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(11, 33, 58, 0.82);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+}
+
+.column-lesson-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.column-subtabs {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: rgba(6, 20, 38, 0.85);
+  border: 1px solid var(--border-soft);
+  gap: 4px;
+}
+
+.col-subtab {
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.col-subtab.is-active {
+  background: rgba(45, 212, 191, 0.24);
+  color: #99f6e4;
+  border: 1px solid rgba(45, 212, 191, 0.42);
+}
+
+.live-expanded-pill {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(6, 20, 38, 0.78);
+  border: 1px solid var(--border-brass);
+  font-size: 0.8rem;
+}
+
+.expanded-label {
+  color: var(--text-dim);
+  text-transform: uppercase;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+}
+
+.live-expanded-pill strong {
+  color: var(--brass-light);
+}
+
+.column-explain-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.col-explain-card {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(6, 20, 38, 0.7);
+  border: 1px solid var(--border-soft);
+}
+
+.col-explain-card--tens {
+  border-left: 3px solid var(--seafoam);
+}
+
+.col-explain-card--ones {
+  border-left: 3px solid var(--teal);
+}
+
+.col-explain-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.col-explain-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--brass-light);
+}
+
+.col-explain-live {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #bae6fd;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: rgba(56, 189, 248, 0.14);
+}
+
+.col-explain-desc {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.col-demo-deck {
+  padding-top: 10px;
+  border-top: 1px solid rgba(166, 216, 245, 0.16);
+}
+
+.demo-step-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.demo-nav-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.demo-prompt-text {
+  font-size: 0.88rem;
+  color: var(--text-main);
+  margin-bottom: 10px;
+}
+
+.demo-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.demo-example-btns {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Phase 8: Two-Digit Addition Helper Bar */
+.two-digit-helper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(12, 36, 62, 0.78);
+  border: 1px solid rgba(212, 162, 76, 0.34);
+}
+
+.helper-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.helper-pill {
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(212, 162, 76, 0.16);
+  border: 1px solid var(--border-brass);
+  color: var(--brass-light);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.helper-equation-breakdown {
+  font-size: 0.84rem;
+  color: var(--text-main);
+}
+
+/* Phase 9: Column Accuracy Status Bar */
+.column-accuracy-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(10, 31, 56, 0.82);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+}
+
+.col-status-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.col-status-pill {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.74rem;
+  font-weight: 700;
+  border: 1px solid var(--border-soft);
+  background: rgba(6, 20, 38, 0.78);
+  color: var(--text-muted);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.col-status-pill.is-accurate {
+  background: rgba(45, 212, 191, 0.16);
+  border-color: rgba(45, 212, 191, 0.52);
+  color: #99f6e4;
+}
+
+.col-status-pill.is-error {
+  background: rgba(255, 122, 89, 0.16);
+  border-color: rgba(255, 122, 89, 0.52);
+  color: #ffd6cc;
+}
+
+.col-mistakes-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: rgba(6, 20, 38, 0.82);
+  border: 1px solid var(--border-soft);
+  font-size: 0.82rem;
+}
+
+.col-mistakes-pill strong {
+  color: var(--coral);
+}
+
+/* Level 4: Storm Approaching & Subtraction Helper */
+.voyage-panel.is-storm-mode {
+  border-color: rgba(167, 139, 250, 0.45);
+  box-shadow: 0 24px 60px rgba(8, 12, 34, 0.76), 0 0 36px rgba(124, 58, 237, 0.14), inset 0 1px 0 rgba(216, 180, 254, 0.18);
+}
+
+.voyage-panel.is-storm-mode .voyage-badge {
+  background: rgba(139, 92, 246, 0.2);
+  border-color: rgba(196, 181, 253, 0.48);
+  color: #ddd6fe;
+}
+
+.subtraction-helper {
+  border-color: rgba(167, 139, 250, 0.4);
+  background: rgba(24, 29, 64, 0.78);
+}
+
+.helper-pill--storm {
+  background: rgba(139, 92, 246, 0.22);
+  border-color: rgba(196, 181, 253, 0.5);
+  color: #ddd6fe;
+}
+
+/* Phase 11: Interactive Two-Digit Subtraction Steps */
+.sub-challenge-guide {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(20, 26, 56, 0.82);
+  border: 1px solid rgba(167, 139, 250, 0.34);
+}
+
+.guide-steps-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.guide-step-btn {
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: rgba(6, 20, 38, 0.78);
+  border: 1px solid var(--border-soft);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.guide-step-btn.is-active {
+  background: rgba(139, 92, 246, 0.26);
+  border-color: rgba(196, 181, 253, 0.6);
+  color: #ede9fe;
+}
+
+.guide-step-message {
+  font-size: 0.84rem;
+  color: var(--text-main);
+  line-height: 1.45;
+}
+

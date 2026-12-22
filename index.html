@@ -257,6 +257,10 @@
             <span class="choice-tag">Level 2 &bull; Ch. 6</span>
             <span class="choice-name">Addition Master (&le;20)</span>
           </button>
+          <button type="button" id="homeSelectCols" class="level-choice-btn" data-level="columns" aria-checked="false" role="radio">
+            <span class="choice-tag">Level 3 &bull; Ch. 7</span>
+            <span class="choice-name">Ones &amp; Tens Place Values</span>
+          </button>
         </div>
 
         <!-- Primary Home Menu Controls -->
@@ -331,6 +335,9 @@
             <button type="button" id="tabMasterMode" class="mode-tab" role="tab" aria-selected="false">
               Addition Master
             </button>
+            <button type="button" id="tabColumnsMode" class="mode-tab" role="tab" aria-selected="false">
+              Level 3: Ones &amp; Tens
+            </button>
             <button type="button" id="tabExploreMode" class="mode-tab" role="tab" aria-selected="false">
               Free Explore
             </button>
@@ -354,6 +361,64 @@
               <span class="target-label">Target</span>
               <span class="target-number" id="targetNumberDisplay">1</span>
               <span class="target-word" id="targetWordDisplay">One</span>
+            </div>
+          </div>
+
+          <!-- Level 3 Place Value Lesson & Interactive Demo Panel -->
+          <div id="columnLessonBox" class="column-lesson-box" hidden>
+            <div class="column-lesson-header">
+              <div class="column-subtabs" role="tablist" aria-label="Level 3 Activity">
+                <button type="button" id="btnColDemoTab" class="col-subtab is-active" role="tab" aria-selected="true">
+                  Interactive Demo
+                </button>
+                <button type="button" id="btnColPracticeTab" class="col-subtab" role="tab" aria-selected="false">
+                  Practice Challenges (10)
+                </button>
+              </div>
+              <div class="live-expanded-pill" aria-live="polite">
+                <span class="expanded-label">Place Value:</span>
+                <strong id="liveExpandedText">0 = 0 Tens (0) + 0 Ones (0)</strong>
+              </div>
+            </div>
+
+            <!-- Column Explanation Cards -->
+            <div class="column-explain-grid">
+              <div class="col-explain-card col-explain-card--tens">
+                <div class="col-explain-top">
+                  <span class="col-explain-title">Left Column: Tens (&times;10)</span>
+                  <span class="col-explain-live" id="demoLiveTens">0 &times; 10 = 0</span>
+                </div>
+                <p class="col-explain-desc">
+                  Each bead in the <strong>Tens</strong> column is worth <strong>10</strong>. Sliding 3 beads up makes <strong>30</strong>.
+                </p>
+              </div>
+              <div class="col-explain-card col-explain-card--ones">
+                <div class="col-explain-top">
+                  <span class="col-explain-title">Right Column: Ones (&times;1)</span>
+                  <span class="col-explain-live" id="demoLiveOnes">0 &times; 1 = 0</span>
+                </div>
+                <p class="col-explain-desc">
+                  Each bead in the <strong>Ones</strong> column is worth <strong>1</strong>. Sliding 4 beads up makes <strong>4</strong>.
+                </p>
+              </div>
+            </div>
+
+            <!-- Interactive Demonstration Deck -->
+            <div id="colDemoDeck" class="col-demo-deck">
+              <div class="demo-step-row">
+                <span class="concept-badge" id="demoStepBadge">Demo 1 of 4 &bull; Value of Position</span>
+                <div class="demo-nav-btns">
+                  <button type="button" id="btnDemoPrev" class="hint-toggle-btn">&larr; Prev</button>
+                  <button type="button" id="btnDemoNext" class="hint-toggle-btn">Next &rarr;</button>
+                </div>
+              </div>
+              <p id="demoPromptText" class="demo-prompt-text"></p>
+              <div class="demo-actions-row">
+                <div id="demoExampleButtons" class="demo-example-btns"></div>
+                <button type="button" id="btnStartColPractice" class="btn btn--primary btn--small">
+                  Start Practice Challenges &rarr;
+                </button>
+              </div>
             </div>
           </div>
 
