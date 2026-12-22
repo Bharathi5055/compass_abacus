@@ -318,6 +318,54 @@
           <div class="voyage-badge" id="voyageBadge">Level 1 &bull; The First Voyage</div>
         </div>
 
+        <!-- Number Recognition / Representation Challenge HUD -->
+        <div id="challengeHud" class="challenge-hud" aria-live="polite">
+          <div class="challenge-top-row">
+            <div class="challenge-instruction-block">
+              <span class="challenge-kicker" id="challengeKicker">Number Recognition &bull; 1 to 10</span>
+              <h2 id="voyageHeading" class="voyage-title">Match the Target Number</h2>
+              <p id="challengeInstruction" class="voyage-subtitle">
+                Click or drag the beads up into the active deck to match the number shown. Use <strong>Ones</strong> for 1&ndash;9, and <strong>1 Tens bead</strong> for 10!
+              </p>
+            </div>
+
+            <div class="challenge-target-card" id="targetCard" aria-label="Target Number">
+              <span class="target-label">Target</span>
+              <span class="target-number" id="targetNumberDisplay">1</span>
+              <span class="target-word" id="targetWordDisplay">One</span>
+            </div>
+          </div>
+
+          <!-- Level 2 Gradual Concept & Visual Hint Panel -->
+          <div id="visualHintBox" class="visual-hint-box" hidden>
+            <div class="visual-hint-header">
+              <span class="concept-badge" id="conceptStageBadge">Step 1 &bull; Warm-Up</span>
+              <button type="button" id="btnToggleHint" class="hint-toggle-btn" hidden>
+                Show Visual Hint
+              </button>
+            </div>
+            <div id="visualHintBody" class="visual-hint-body">
+              <span id="visualHintText" class="visual-hint-text"></span>
+              <div id="visualBeadDiagram" class="visual-bead-diagram" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <div class="challenge-stats-row">
+            <div class="stat-pill">
+              <span class="stat-label">Question</span>
+              <strong class="stat-val" id="questionCounter">1 / 10</strong>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" id="challengeProgressFill" style="width: 10%;"></div>
+            </div>
+            <div class="stat-pill" id="scorePill">
+              <span class="stat-label">Score</span>
+              <strong class="stat-val stat-val--gold" id="challengeScore">0</strong>
+            </div>
+          </div>
+
+          <div id="challengeFeedback" class="challenge-feedback" hidden></div>
+        </div>
         <!-- Free Explore Intro (Hidden when Challenge Mode is active) -->
         <div id="exploreIntro" class="voyage-intro" hidden>
           <h2 class="voyage-title">Azimuth Needle Abacus</h2>
