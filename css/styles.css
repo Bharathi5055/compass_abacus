@@ -552,6 +552,466 @@ button {
 }
 
 /* ==========================================================================
+   Voyage Launch Screen (Level 1 Azimuth Needle Abacus Workbench)
+   ========================================================================== */
+.voyage-panel {
+  width: min(100%, 960px);
+  padding: clamp(18px, 3.5vw, 30px);
+  border-radius: var(--radius-xl);
+  background: var(--bg-card);
+  border: 1px solid var(--border-brass);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(14px);
+  animation: cardReveal 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.voyage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.voyage-badge {
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(212, 162, 76, 0.16);
+  border: 1px solid var(--border-brass);
+  color: var(--brass-light);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.voyage-intro {
+  margin-bottom: 18px;
+}
+
+.voyage-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 3.5vw, 1.95rem);
+  color: var(--brass-light);
+  margin-bottom: 4px;
+}
+
+.voyage-subtitle {
+  color: var(--text-muted);
+  font-size: 0.94rem;
+}
+
+.abacus-workbench {
+  display: grid;
+  grid-template-columns: minmax(270px, 340px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+/* Azimuth Compass Dial Card */
+.azimuth-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  background: rgba(6, 20, 38, 0.78);
+  border: 1px solid var(--border-soft);
+}
+
+.azimuth-dial-wrap {
+  width: clamp(190px, 24vw, 236px);
+  height: clamp(190px, 24vw, 236px);
+}
+
+.azimuth-compass-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 10px 22px rgba(2, 8, 18, 0.65));
+}
+
+.azimuth-needle {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: 0 0;
+}
+
+.azimuth-readouts {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.readout-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 8px;
+  border-radius: var(--radius-md);
+  background: rgba(13, 36, 62, 0.75);
+  border: 1px solid var(--border-soft);
+}
+
+.readout-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  margin-bottom: 2px;
+}
+
+.readout-value {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  transition: transform 0.18s ease, text-shadow 0.25s ease;
+}
+
+.readout-value--teal {
+  color: var(--teal);
+}
+
+.readout-value--gold {
+  color: var(--brass-light);
+}
+
+.readout-value.is-pulsing {
+  transform: scale(1.08);
+  text-shadow: 0 0 14px rgba(45, 212, 191, 0.55);
+}
+
+.place-breakdown {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.breakdown-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px;
+  border-radius: 10px;
+  background: rgba(16, 45, 76, 0.45);
+  border: 1px solid rgba(166, 216, 245, 0.12);
+}
+
+.chip-label {
+  font-size: 0.68rem;
+  color: var(--text-dim);
+}
+
+.chip-num {
+  font-size: 0.95rem;
+  color: var(--text-main);
+}
+
+/* Wooden Multi-Rod Abacus Frame */
+.wooden-abacus-section {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.wooden-abacus-frame {
+  position: relative;
+  padding: 18px 20px 16px;
+  border-radius: 18px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 210, 150, 0.03) 0px,
+      rgba(255, 210, 150, 0.03) 3px,
+      rgba(20, 8, 2, 0.08) 3px,
+      rgba(20, 8, 2, 0.08) 8px
+    ),
+    linear-gradient(155deg, #6e411d 0%, #4d2b11 52%, #3a1f0b 100%);
+  border: 3px solid #8a572c;
+  box-shadow:
+    0 18px 36px rgba(2, 8, 18, 0.6),
+    inset 0 2px 4px rgba(255, 224, 178, 0.25),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.55);
+}
+
+.wood-rivet {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fbe39d, #b87b24);
+  border: 1px solid #5e3b09;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.wood-rivet--tl { top: 8px; left: 8px; }
+.wood-rivet--tr { top: 8px; right: 8px; }
+.wood-rivet--bl { bottom: 8px; left: 8px; }
+.wood-rivet--br { bottom: 8px; right: 8px; }
+
+.abacus-deck-labels {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 0 4px;
+}
+
+.deck-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(45, 212, 191, 0.16);
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  color: #99f6e4;
+}
+
+.deck-hint {
+  font-size: 0.76rem;
+  color: #f3d9a4;
+  opacity: 0.9;
+}
+
+.reckoning-beam {
+  height: 7px;
+  border-radius: 99px;
+  margin-bottom: 10px;
+  background: linear-gradient(180deg, #f7da8b 0%, #c88b2e 55%, #7c4f12 100%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.abacus-rods-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(10, 29, 50, 0.94) 0%, rgba(6, 19, 34, 0.98) 100%);
+  border: 2px solid #2a1709;
+  box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.65);
+}
+
+/* Two-Column Abacus Mode (Level 3: Ones & Tens) */
+.abacus-workbench.is-two-column #abacusColHundreds,
+.abacus-workbench.is-two-column #chipColHundreds {
+  display: none;
+}
+
+.abacus-workbench.is-two-column .abacus-rods-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.abacus-workbench.is-two-column .place-breakdown {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.abacus-workbench.is-two-column .rod-track {
+  max-width: 118px;
+}
+
+.abacus-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.rod-header {
+  text-align: center;
+  line-height: 1.15;
+}
+
+.rod-name {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--brass-light);
+}
+
+.rod-mult {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.rod-track {
+  position: relative;
+  width: 100%;
+  max-width: 96px;
+  height: 304px;
+  border-radius: 10px;
+  background: linear-gradient(
+    180deg,
+    rgba(45, 212, 191, 0.08) 0%,
+    rgba(45, 212, 191, 0.03) 45%,
+    rgba(10, 24, 42, 0.25) 100%
+  );
+  border: 1px solid rgba(166, 216, 245, 0.1);
+  touch-action: none;
+  user-select: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rod-track.is-rod-dragging {
+  border-color: rgba(247, 218, 139, 0.55);
+  box-shadow: inset 0 0 16px rgba(247, 218, 139, 0.16);
+}
+
+.brass-rod-shaft {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 50%;
+  width: 6px;
+  transform: translateX(-50%);
+  border-radius: 99px;
+  background: linear-gradient(90deg, #7c5116 0%, #f5cf76 48%, #8f5f1b 100%);
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+.abacus-bead {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 52px;
+  height: 24px;
+  margin-left: -26px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition:
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.2s ease,
+    opacity 0.2s ease,
+    box-shadow 0.2s ease;
+  z-index: 2;
+}
+
+.abacus-bead:hover {
+  filter: brightness(1.12);
+}
+
+.abacus-bead.is-dragging {
+  cursor: grabbing;
+  transition: filter 0.15s ease, box-shadow 0.15s ease;
+  z-index: 4;
+  filter: brightness(1.18);
+  box-shadow: 0 8px 18px rgba(247, 218, 139, 0.42);
+}
+
+/* Rod-specific Nautical Wood/Enamel Bead Palettes */
+.abacus-column[data-rod='hundreds'] .abacus-bead {
+  background: radial-gradient(circle at 32% 28%, #fde68a 0%, #d97706 58%, #78350f 100%);
+  border: 1px solid rgba(254, 243, 199, 0.72);
+  color: #2c1603;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.4);
+}
+
+.abacus-column[data-rod='tens'] .abacus-bead {
+  background: radial-gradient(circle at 32% 28%, #7dd3fc 0%, #0284c7 60%, #0c4a6e 100%);
+  border: 1px solid rgba(224, 242, 254, 0.68);
+  color: #f0f9ff;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.35);
+}
+
+.abacus-column[data-rod='ones'] .abacus-bead {
+  background: radial-gradient(circle at 32% 28%, #99f6e4 0%, #0d9488 60%, #134e4a 100%);
+  border: 1px solid rgba(204, 251, 241, 0.68);
+  color: #f0fdfa;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.35);
+}
+
+.abacus-bead:not(.is-active) {
+  opacity: 0.56;
+  filter: saturate(0.75);
+}
+
+.abacus-bead.is-active {
+  opacity: 1;
+  box-shadow: 0 5px 14px rgba(45, 212, 191, 0.3), inset 0 2px 4px rgba(255, 255, 255, 0.55);
+}
+
+body.hide-bead-values .abacus-bead {
+  color: transparent;
+}
+
+.rod-digit-badge {
+  min-width: 34px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--brass-light);
+  background: rgba(14, 38, 66, 0.85);
+  border: 1px solid var(--border-brass);
+}
+
+.abacus-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.preset-bearings {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.presets-label {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  margin-right: 2px;
+}
+
+.preset-btn {
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(16, 45, 76, 0.82);
+  border: 1px solid var(--border-soft);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.preset-btn:hover {
+  background: rgba(25, 65, 107, 0.95);
+  border-color: var(--brass-light);
+  color: var(--brass-light);
+  transform: translateY(-1px);
+}
+
+.abacus-action-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* ==========================================================================
    Modals (Instructions & Settings)
    ========================================================================== */
 .modal-backdrop {
