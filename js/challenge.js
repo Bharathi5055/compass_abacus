@@ -121,6 +121,55 @@ window.CompassAbacus.Challenge = (function () {
     return shuffleArray(picked);
   }
 
+  function buildAdditionMasterQuestions() {
+    // 1. Bridging single-digit sums (12..18, both addends >= 5)
+    const bridgingPairs = [];
+    for (let a = 5; a <= 9; a += 1) {
+      for (let b = a; b <= 9; b += 1) {
+        if (a + b >= 12 && a + b <= 18) {
+          const flip = Math.random() < 0.5;
+          bridgingPairs.push(
+            toAdditionQuestion(flip ? [b, a] : [a, b], 'Bridge Through 10')
+          );
+        }
+      }
+    }
+
+    // 2. Two-digit + single-digit sums up to 20 (10..18 + 1..9 <= 20)
+    const teenPairs = [];
+    for (let a = 10; a <= 18; a += 1) {
+      for (let b = 2; b <= 9; b += 1) {
+        if (a + b <= 20) {
+          const flip = Math.random() < 0.35;
+          teenPairs.push(
+            toAdditionQuestion(flip ? [b, a] : [a, b], 'Sum Up to 20')
+          );
+        }
+      }
+    }
+
+    // 3. Three-addend relay sums up to 20 (12..20)
+    const triplePool = [
+      [4, 5, 6],
+      [6, 7, 3],
+      [5, 6, 8],
+      [7, 4, 6],
+      [8, 5, 7],
+      [9, 4, 5],
+      [6, 8, 6],
+      [3, 9, 7],
+    ];
+    const triples = shuffleArray(triplePool)
+      .slice(0, 2)
+      .map((terms) => toAdditionQuestion(shuffleArray(terms), 'Triple Addend Sum'));
+
+    return [
+      ...shuffleArray(bridgingPairs).slice(0, 4),
+      ...shuffleArray(teenPairs).slice(0, 4),
+      ...triples,
+    ];
+  }
+
   const LEVEL_CONFIGS = {
     '1': {
       badge: 'Level 1 \u2022 The First Voyage',
@@ -163,6 +212,21 @@ window.CompassAbacus.Challenge = (function () {
       nextLevelLabel: 'Next: Addition Master \u2192',
       usesVisualHints: true,
       buildQuestions: buildAdditionQuestions,
+    },
+    master: {
+      badge: 'Level 2 \u2022 Addition Master',
+      kicker: 'Addition Master \u2022 Harder Sums Up to 20',
+      title: 'Master Sums Up to 20',
+      instructionHtml:
+        'Tackle bridging sums, teen equations, and triple addends up to 20. Move the <strong>Tens</strong> and <strong>Ones</strong> beads to calculate each answer!',
+      masteryTitle: 'Addition Master Log',
+      completionTitle: 'Addition Master Crowned',
+      completionBanner: 'Level 2 Phase Complete!',
+      nextLevelKey: 'columns',
+      nextLevelLabel: 'Next: Level 3 (Ones & Tens) \u2192',
+      usesVisualHints: true,
+      twoColumn: false,
+      buildQuestions: buildAdditionMasterQuestions,
     },
   };
 
