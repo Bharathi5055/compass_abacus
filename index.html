@@ -294,6 +294,259 @@
         </div>
       </section>
     </main>
+    <!-- LEVEL 1 LAUNCH / AZIMUTH ABACUS WORKBENCH (Activated by Play Game) -->
+    <section id="voyageScreen" class="screen" aria-labelledby="voyageHeading" hidden>
+      <div class="voyage-panel">
+        <div class="voyage-header">
+          <button type="button" id="btnBackHome" class="btn btn--ghost">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+            <span>Return to Harbour</span>
+          </button>
+
+          <div class="voyage-mode-tabs" role="tablist" aria-label="Voyage Mode">
+            <button type="button" id="tabLevel1Mode" class="mode-tab is-active" role="tab" aria-selected="true">
+              Level 1 (1&ndash;10)
+            </button>
+            <button type="button" id="tabExploreMode" class="mode-tab" role="tab" aria-selected="false">
+              Free Explore
+            </button>
+          </div>
+
+          <div class="voyage-badge" id="voyageBadge">Level 1 &bull; The First Voyage</div>
+        </div>
+
+        <!-- Free Explore Intro (Hidden when Challenge Mode is active) -->
+        <div id="exploreIntro" class="voyage-intro" hidden>
+          <h2 class="voyage-title">Azimuth Needle Abacus</h2>
+          <p class="voyage-subtitle">
+            Slide beads <strong>up</strong> into the active deck by <strong>clicking</strong> or <strong>dragging</strong> them along the brass rods to steer the azimuth compass needle.
+          </p>
+        </div>
+
+        <div id="workbenchContainer" class="abacus-workbench">
+          <!-- Left Pane: Live Azimuth Compass Dial -->
+          <div class="azimuth-card" aria-label="Azimuth Compass Needle Display">
+            <div class="azimuth-dial-wrap">
+              <svg
+                id="azimuthCompassSvg"
+                class="azimuth-compass-svg"
+                viewBox="0 0 260 260"
+                role="img"
+                aria-label="Interactive azimuth compass needle"
+              >
+                <defs>
+                  <linearGradient id="azBrass" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#f7da8b" />
+                    <stop offset="50%" stop-color="#d49b3b" />
+                    <stop offset="100%" stop-color="#8b5d19" />
+                  </linearGradient>
+                  <radialGradient id="azDialFace" cx="50%" cy="48%" r="54%">
+                    <stop offset="0%" stop-color="#143b61" />
+                    <stop offset="75%" stop-color="#091f37" />
+                    <stop offset="100%" stop-color="#051120" />
+                  </radialGradient>
+                </defs>
+
+                <!-- Outer Brass Housing -->
+                <circle cx="130" cy="130" r="118" fill="url(#azBrass)" />
+                <circle cx="130" cy="130" r="110" fill="#071628" />
+                <circle cx="130" cy="130" r="106" fill="url(#azDialFace)" stroke="rgba(247, 218, 139, 0.35)" stroke-width="1.5" />
+
+                <!-- Degree Ticks (populated/styled cleanly) -->
+                <g id="azimuthTicks" transform="translate(130, 130)"></g>
+
+                <!-- Live Azimuth Sweep Arc -->
+                <path
+                  id="azimuthArcPath"
+                  d=""
+                  fill="rgba(45, 212, 191, 0.16)"
+                  stroke="rgba(45, 212, 191, 0.65)"
+                  stroke-width="2"
+                />
+
+                <!-- Cardinal & Intercardinal Labels -->
+                <g font-family="Cinzel, Georgia, serif" font-weight="700" text-anchor="middle">
+                  <text x="130" y="45" font-size="14" fill="#ff8f73">N</text>
+                  <text x="130" y="224" font-size="14" fill="#f7da8b">S</text>
+                  <text x="218" y="135" font-size="14" fill="#f7da8b">E</text>
+                  <text x="42" y="135" font-size="14" fill="#f7da8b">W</text>
+                </g>
+                <g font-family="Plus Jakarta Sans, sans-serif" font-weight="600" font-size="9" text-anchor="middle" fill="rgba(182, 201, 220, 0.72)">
+                  <text x="130" y="57">0&deg;</text>
+                  <text x="203" y="133">90&deg;</text>
+                  <text x="130" y="209">180&deg;</text>
+                  <text x="59" y="133">270&deg;</text>
+                </g>
+
+                <!-- Inner Ring -->
+                <circle cx="130" cy="130" r="64" fill="none" stroke="rgba(166, 216, 245, 0.18)" stroke-width="1" stroke-dasharray="4 6" />
+
+                <!-- Rotating Azimuth Needle -->
+                <g id="azimuthNeedle" class="azimuth-needle" transform="translate(130, 130) rotate(0)">
+                  <polygon points="0,-84 9,0 0,-12" fill="#ff7a59" />
+                  <polygon points="0,-84 -9,0 0,-12" fill="#d9452c" />
+                  <polygon points="0,78 8,0 0,10" fill="#eef4fa" />
+                  <polygon points="0,78 -8,0 0,10" fill="#9fb5cb" />
+                  <circle cx="0" cy="0" r="10" fill="url(#azBrass)" stroke="#fff4d2" stroke-width="1.4" />
+                  <circle cx="0" cy="0" r="3.5" fill="#071628" />
+                </g>
+              </svg>
+            </div>
+
+            <div class="azimuth-readouts">
+              <div class="readout-box">
+                <span class="readout-label">Abacus Total</span>
+                <span class="readout-value readout-value--teal" id="abacusTotal">0</span>
+              </div>
+              <div class="readout-box">
+                <span class="readout-label">Azimuth Bearing</span>
+                <span class="readout-value readout-value--gold" id="azimuthHeading">000&deg; N</span>
+              </div>
+            </div>
+
+            <div class="place-breakdown" id="placeBreakdown" aria-label="Place Value Breakdown">
+              <div class="breakdown-chip" id="chipColHundreds">
+                <span class="chip-label">Hundreds</span>
+                <strong class="chip-num" id="valHundreds">0</strong>
+              </div>
+              <div class="breakdown-chip">
+                <span class="chip-label">Tens</span>
+                <strong class="chip-num" id="valTens">0</strong>
+              </div>
+              <div class="breakdown-chip">
+                <span class="chip-label">Ones</span>
+                <strong class="chip-num" id="valOnes">0</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Pane: Wooden Multi-Rod Abacus Frame -->
+          <div class="wooden-abacus-section" aria-label="Interactive Wooden Abacus">
+            <div class="wooden-abacus-frame" id="woodenAbacusFrame">
+              <!-- Brass Corner Plates -->
+              <span class="wood-rivet wood-rivet--tl" aria-hidden="true"></span>
+              <span class="wood-rivet wood-rivet--tr" aria-hidden="true"></span>
+              <span class="wood-rivet wood-rivet--bl" aria-hidden="true"></span>
+              <span class="wood-rivet wood-rivet--br" aria-hidden="true"></span>
+
+              <div class="abacus-deck-labels" aria-hidden="true">
+                <span class="deck-tag deck-tag--active">Active (Up)</span>
+                <span class="deck-hint" id="dragStatusHint">Click or drag any bead</span>
+              </div>
+
+              <!-- Horizontal Wooden Reckoning Beam -->
+              <div class="reckoning-beam" aria-hidden="true"></div>
+
+              <!-- Vertical Brass Rods (3-column or 2-column in Level 3) -->
+              <div class="abacus-rods-grid" id="abacusRodsGrid">
+                <div class="abacus-column" id="abacusColHundreds" data-rod="hundreds" data-place="100">
+                  <div class="rod-header">
+                    <span class="rod-name">Hundreds</span>
+                    <span class="rod-mult">&times;100</span>
+                    <span class="rod-goal-pill" id="goalPillHundreds" hidden>Goal: 0</span>
+                  </div>
+                  <div class="rod-track" id="rodTrackHundreds" role="group" aria-label="Hundreds rod">
+                    <div class="brass-rod-shaft" aria-hidden="true"></div>
+                    <!-- 9 movable beads populated by js/abacus.js -->
+                  </div>
+                  <div class="rod-digit-badge" id="digitHundreds">0</div>
+                </div>
+
+                <div class="abacus-column" data-rod="tens" data-place="10">
+                  <div class="rod-header">
+                    <span class="rod-name">Tens</span>
+                    <span class="rod-mult">&times;10</span>
+                    <span class="rod-goal-pill" id="goalPillTens" hidden>Goal: 0</span>
+                  </div>
+                  <div class="rod-track" id="rodTrackTens" role="group" aria-label="Tens rod">
+                    <div class="brass-rod-shaft" aria-hidden="true"></div>
+                    <!-- 9 movable beads populated by js/abacus.js -->
+                  </div>
+                  <div class="rod-digit-badge" id="digitTens">0</div>
+                </div>
+
+                <div class="abacus-column" data-rod="ones" data-place="1">
+                  <div class="rod-header">
+                    <span class="rod-name">Ones</span>
+                    <span class="rod-mult">&times;1</span>
+                    <span class="rod-goal-pill" id="goalPillOnes" hidden>Goal: 0</span>
+                  </div>
+                  <div class="rod-track" id="rodTrackOnes" role="group" aria-label="Ones rod">
+                    <div class="brass-rod-shaft" aria-hidden="true"></div>
+                    <!-- 9 movable beads populated by js/abacus.js -->
+                  </div>
+                  <div class="rod-digit-badge" id="digitOnes">0</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="abacus-controls-bar">
+              <div id="explorePresets" class="preset-bearings" aria-label="Quick Heading Presets" hidden>
+                <span class="presets-label">Test Bearing:</span>
+                <button type="button" class="preset-btn" data-preset="45">45&deg;</button>
+                <button type="button" class="preset-btn" data-preset="90">90&deg;</button>
+                <button type="button" class="preset-btn" data-preset="180">180&deg;</button>
+                <button type="button" class="preset-btn" data-preset="270">270&deg;</button>
+              </div>
+
+              <div class="abacus-action-group">
+                <button type="button" id="btnResetAbacus" class="btn btn--secondary btn--small">Clear Beads</button>
+                <button type="button" id="btnCheckAnswer" class="btn btn--primary btn--small">Check Bearing</button>
+                <button type="button" id="btnNextQuestion" class="btn btn--primary btn--small" hidden>Next Question &rarr;</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Level 1 Completion Screen -->
+        <div id="completionView" class="completion-view" hidden aria-labelledby="completionHeading">
+          <div class="completion-crest" aria-hidden="true">
+            <div class="completion-stars" id="completionStars">
+              <span class="star-icon is-earned">&#9733;</span>
+              <span class="star-icon is-earned">&#9733;</span>
+              <span class="star-icon is-earned">&#9733;</span>
+            </div>
+          </div>
+
+          <span class="level-banner" id="completionBanner">Voyage Complete!</span>
+          <h2 id="completionHeading" class="completion-title">Harbour Mastered</h2>
+          <p id="completionSummary" class="completion-subtitle">
+            Well steered, Navigator! You completed all 10 Number Recognition challenges from 1 to 10.
+          </p>
+
+          <div class="completion-stats">
+            <div class="completion-stat-card">
+              <span class="stat-label">Final Score</span>
+              <strong class="completion-stat-val stat-val--gold" id="finalScoreValue">100 / 100</strong>
+            </div>
+            <div class="completion-stat-card">
+              <span class="stat-label">First-Try Accuracy</span>
+              <strong class="completion-stat-val" id="finalAccuracyValue">10 / 10</strong>
+            </div>
+          </div>
+
+          <div class="mastery-grid-wrap">
+            <span class="mastery-title" id="masteryTitle">Numbers 1&ndash;10 Log</span>
+            <div id="masteryBadges" class="mastery-badges"></div>
+          </div>
+
+          <div class="completion-actions">
+            <button type="button" id="btnPlayAgain" class="btn btn--primary">
+              Sail Again (New Order)
+            </button>
+            <button type="button" id="btnNextLevel" class="btn btn--secondary" hidden>
+              Next: Level 2 (1&ndash;20) &rarr;
+            </button>
+            <button type="button" id="btnCompletionHome" class="btn btn--secondary">
+              Return to Harbour
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
   <!-- INSTRUCTIONS MODAL (Captain's Log) -->
   <div id="instructionsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="instructionsTitle" hidden>
