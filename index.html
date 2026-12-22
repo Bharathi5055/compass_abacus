@@ -99,6 +99,15 @@
         <path d="M840,180 Q860,170 880,180 T920,180" />
       </g>
     </svg>
+    <!-- Mild Nautical Declination Storm Overlay (Active in Phase 12) -->
+    <div id="declinationStormLayer" class="declination-storm-layer" aria-hidden="true">
+      <div class="storm-haze"></div>
+      <div class="storm-rain storm-rain--far"></div>
+      <div class="storm-rain storm-rain--near"></div>
+    </div>
+    <div class="ocean-vignette"></div>
+  </div>
+
   <!-- Main Application Shell -->
   <div class="app-shell">
     <!-- Top Nautical Status Bar -->
@@ -277,6 +286,10 @@
             <span class="choice-tag">Level 4 &bull; Ch. 11</span>
             <span class="choice-name">Subtraction Challenge (2-Digit)</span>
           </button>
+          <button type="button" id="homeSelectDeclinationStorm" class="level-choice-btn level-choice-btn--storm" data-level="declinationStorm" aria-checked="false" role="radio">
+            <span class="choice-tag">Level 4 &bull; Ch. 12</span>
+            <span class="choice-name">First Declination Storm</span>
+          </button>
         </div>
 
         <!-- Primary Home Menu Controls -->
@@ -365,6 +378,9 @@
             </button>
             <button type="button" id="tabSubChallengeMode" class="mode-tab" role="tab" aria-selected="false">
               Level 4: 2-Digit Sub
+            </button>
+            <button type="button" id="tabDeclinationStormMode" class="mode-tab" role="tab" aria-selected="false">
+              Level 4: Storm
             </button>
             <button type="button" id="tabExploreMode" class="mode-tab" role="tab" aria-selected="false">
               Free Explore
@@ -492,6 +508,41 @@
             <div class="helper-actions">
               <button type="button" id="btnReloadMinuend" class="hint-toggle-btn">
                 Reset to Start
+              </button>
+            </div>
+          </div>
+
+          <!-- Phase 12 Central Pressure Gauge & Storm Bar -->
+          <div id="pressureGaugePanel" class="pressure-gauge-panel" hidden>
+            <div class="pressure-dial-box" aria-hidden="true">
+              <svg class="pressure-dial-svg" viewBox="0 0 88 58">
+                <path d="M12,48 A32,32 0 0,1 76,48" fill="none" stroke="rgba(166, 216, 245, 0.2)" stroke-width="7" stroke-linecap="round" />
+                <path d="M12,48 A32,32 0 0,1 30,19" fill="none" stroke="#ff7a59" stroke-width="7" stroke-linecap="round" opacity="0.8" />
+                <path d="M30,19 A32,32 0 0,1 58,19" fill="none" stroke="#f7da8b" stroke-width="7" stroke-linecap="round" opacity="0.8" />
+                <path d="M58,19 A32,32 0 0,1 76,48" fill="none" stroke="#2dd4bf" stroke-width="7" stroke-linecap="round" opacity="0.85" />
+                <g id="pressureGaugeNeedle" class="pressure-needle" transform="translate(44, 48) rotate(55)">
+                  <line x1="0" y1="0" x2="0" y2="-27" stroke="#fff6dd" stroke-width="2.5" stroke-linecap="round" />
+                  <circle cx="0" cy="0" r="4.5" fill="#d49b3b" stroke="#fff6dd" stroke-width="1" />
+                </g>
+              </svg>
+            </div>
+
+            <div class="pressure-meter-info">
+              <div class="pressure-top-line">
+                <span class="pressure-label">Central Pressure Gauge</span>
+                <span class="pressure-status-badge is-steady" id="pressureGaugeStatus">1018 hPa &bull; Steady</span>
+              </div>
+              <div class="pressure-bar-track" aria-hidden="true">
+                <div class="pressure-bar-fill" id="pressureBarFill" style="width: 85%;"></div>
+              </div>
+              <span class="pressure-tip" id="pressureTipText">
+                Accurate answers restore pressure (+15%). Keep above 60% for +2 Storm Bonus!
+              </span>
+            </div>
+
+            <div class="pressure-actions">
+              <button type="button" id="btnStormLoadStart" class="hint-toggle-btn">
+                Load First Number
               </button>
             </div>
           </div>

@@ -502,6 +502,94 @@ window.CompassAbacus.Challenge = (function () {
     return picked;
   }
 
+  function buildDeclinationStormQuestions() {
+    const addSamples = shuffleArray([
+      [24, 15],
+      [33, 25],
+      [42, 16],
+      [28, 17],
+      [36, 28],
+      [45, 19],
+    ]).slice(0, 3);
+
+    const subSamples = shuffleArray([
+      [58, 24],
+      [76, 32],
+      [64, 29],
+      [53, 18],
+      [81, 36],
+      [47, 19],
+    ]).slice(0, 3);
+
+    const comboSamples = shuffleArray([
+      { terms: [24, 13, 11], ops: ['+', '-'] },
+      { terms: [45, 12, 14], ops: ['-', '+'] },
+      { terms: [36, 15, 20], ops: ['+', '-'] },
+      { terms: [52, 18, 12], ops: ['-', '+'] },
+      { terms: [29, 14, 13], ops: ['+', '-'] },
+      { terms: [61, 25, 11], ops: ['-', '+'] },
+    ]).slice(0, 4);
+
+    const toStormAdd = ([a, b]) => {
+      const target = a + b;
+      return {
+        kind: 'stormMix',
+        opKind: 'add',
+        terms: [a, b],
+        ops: ['+'],
+        target,
+        display: `${a} + ${b}`,
+        subtext: 'Storm Add',
+        badgeLabel: `${a}+${b}=${target}`,
+      };
+    };
+
+    const toStormSub = ([a, b]) => {
+      const target = a - b;
+      return {
+        kind: 'stormMix',
+        opKind: 'sub',
+        terms: [a, b],
+        ops: ['-'],
+        target,
+        display: `${a} \u2212 ${b}`,
+        subtext: 'Storm Subtract',
+        badgeLabel: `${a}-${b}=${target}`,
+      };
+    };
+
+    const toStormCombo = ({ terms, ops }) => {
+      const [n1, n2, n3] = terms;
+      const mid = ops[0] === '+' ? n1 + n2 : n1 - n2;
+      const target = ops[1] === '+' ? mid + n3 : mid - n3;
+      const sym1 = ops[0] === '+' ? '+' : '\u2212';
+      const sym2 = ops[1] === '+' ? '+' : '\u2212';
+      return {
+        kind: 'stormMix',
+        opKind: 'combo',
+        terms: [n1, n2, n3],
+        ops,
+        target,
+        display: `${n1} ${sym1} ${n2} ${sym2} ${n3}`,
+        subtext: 'Add & Subtract',
+        badgeLabel: `${n1}${ops[0]}${n2}${ops[1]}${n3}=${target}`,
+      };
+    };
+
+    return [
+      toStormAdd(addSamples[0]),
+      toStormSub(subSamples[0]),
+      toStormAdd(addSamples[1]),
+      toStormSub(subSamples[1]),
+      toStormCombo(comboSamples[0]),
+      toStormAdd(addSamples[2]),
+      toStormCombo(comboSamples[1]),
+      toStormSub(subSamples[2]),
+      toStormCombo(comboSamples[2]),
+      toStormCombo(comboSamples[3]),
+    ];
+  }
+
   const LEVEL_CONFIGS = {
     '1': {
       badge: 'Level 1 \u2022 The First Voyage',
@@ -636,6 +724,23 @@ window.CompassAbacus.Challenge = (function () {
       twoColumn: true,
       stormTheme: true,
       buildQuestions: buildTwoDigitSubtractionQuestions,
+    },
+    declinationStorm: {
+      badge: 'Level 4 \u2022 First Declination Storm',
+      kicker: 'Phase 12 \u2022 Combined Add & Subtract',
+      title: 'Navigate the Declination Storm',
+      instructionHtml:
+        'Solve mixed <strong>addition and subtraction</strong> calculations on the two columns while keeping the <strong>Central Pressure Gauge</strong> steady!',
+      masteryTitle: 'Declination Storm Log',
+      completionTitle: 'Declination Storm Conquered',
+      completionBanner: 'Level 4 Complete!',
+      nextLevelKey: 'threeNumberAdd',
+      nextLevelLabel: 'Next: Level 5 (3-Number Add) \u2192',
+      usesVisualHints: true,
+      twoColumn: true,
+      stormTheme: true,
+      declinationStorm: true,
+      buildQuestions: buildDeclinationStormQuestions,
     },
   };
 
@@ -1206,9 +1311,92 @@ window.CompassAbacus.Challenge = (function () {
     renderVisualHint();
   }
 
-  function stopPressureDrift() {}
-  function syncDeclinationEnvironment() {}
-  function renderPressureGaugeUI() {}
+  function stopPressureDrift() {
+    if (state.pressureTimerId !== null) {
+      window.clearInterval(state.pressureTimerId);
+      state.pressureTimerId = null;
+    }
+  }
+
+  function startPressureDrift() {
+    stopPressureDrift();
+    state.pressureTimerId = window.setInterval(() => {
+      if (
+        state.mode !== 'challenge' ||
+        state.level !== 'declinationStorm' ||
+        state.currentSolved ||
+        state.completed
+      ) {
+        return;
+      }
+      if (state.pressure > 20) {
+        state.pressure = Math.max(20, state.pressure - 2);
+        renderPressureGaugeUI();
+      }
+    }, 3500);
+  }
+
+  function syncDeclinationEnvironment(active) {
+    document.body.classList.toggle('is-declination-storm', active);
+    if (els.topBarChartStatus) {
+      els.topBarChartStatus.textContent = active
+        ? 'Chart IV \u2022 Declination Storm'
+        : 'Chart I \u2022 Calm Waters';
+    }
+    if (active) {
+      startPressureDrift();
+    } else {
+      stopPressureDrift();
+    }
+  }
+
+  function renderPressureGaugeUI() {
+    const isStormPhase =
+      state.mode === 'challenge' &&
+      state.level === 'declinationStorm' &&
+      !state.completed;
+    if (!els.pressureGaugePanel) return;
+    els.pressureGaugePanel.hidden = !isStormPhase;
+    if (!isStormPhase) return;
+
+    const pct = Math.max(0, Math.min(100, state.pressure));
+    const hpa = Math.round(985 + (pct / 100) * 40);
+    const angle = -70 + (pct / 100) * 140;
+
+    if (els.pressureGaugeNeedle) {
+      els.pressureGaugeNeedle.setAttribute(
+        'transform',
+        `translate(44, 48) rotate(${angle.toFixed(1)})`
+      );
+    }
+    if (els.pressureBarFill) {
+      els.pressureBarFill.style.width = `${pct}%`;
+    }
+    if (els.pressureGaugeStatus) {
+      els.pressureGaugeStatus.classList.remove('is-steady', 'is-watch', 'is-low');
+      if (pct >= 60) {
+        els.pressureGaugeStatus.classList.add('is-steady');
+        els.pressureGaugeStatus.textContent = `${hpa} hPa \u2022 Steady (${pct}%)`;
+      } else if (pct >= 35) {
+        els.pressureGaugeStatus.classList.add('is-watch');
+        els.pressureGaugeStatus.textContent = `${hpa} hPa \u2022 Watch (${pct}%)`;
+      } else {
+        els.pressureGaugeStatus.classList.add('is-low');
+        els.pressureGaugeStatus.textContent = `${hpa} hPa \u2022 Squall (${pct}%)`;
+      }
+    }
+
+    const question = state.questions[state.currentIndex];
+    if (els.btnStormLoadStart && question) {
+      els.btnStormLoadStart.textContent = `Load ${question.terms[0]}`;
+    }
+    if (els.pressureTipText) {
+      els.pressureTipText.textContent =
+        pct >= 60
+          ? 'Pressure steady! Solve accurately to earn +2 Pressure Bonus per question.'
+          : 'Pressure dipping \u2014 solve the next calculation accurately to restore +15% pressure!';
+    }
+  }
 
   function renderSubtractionHelper() {
     const isSub =
