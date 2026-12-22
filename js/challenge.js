@@ -80,6 +80,47 @@ window.CompassAbacus.Challenge = (function () {
     return [q1, q2, q3, q4, ...remainingTeens, 20].map(toNumberQuestion);
   }
 
+  function toAdditionQuestion(terms, subtext = 'Find the Sum') {
+    const sum = terms.reduce((acc, val) => acc + val, 0);
+    const expr = terms.join(' + ');
+    return {
+      kind: 'addition',
+      terms: [...terms],
+      target: sum,
+      display: expr,
+      subtext,
+      badgeLabel: `${terms.join('+')}=${sum}`,
+    };
+  }
+
+  function buildAdditionQuestions() {
+    const singleSums = [];
+    const tenSums = [];
+    const teenSums = [];
+
+    // Generate all unique unordered single-digit combinations (1..9 + 1..9)
+    for (let a = 1; a <= 9; a += 1) {
+      for (let b = a; b <= 9; b += 1) {
+        const flip = Math.random() < 0.5;
+        const left = flip ? b : a;
+        const right = flip ? a : b;
+        const pair = toAdditionQuestion([left, right]);
+
+        if (pair.target <= 9) singleSums.push(pair);
+        else if (pair.target === 10) tenSums.push(pair);
+        else teenSums.push(pair);
+      }
+    }
+
+    const picked = [
+      ...shuffleArray(singleSums).slice(0, 4),
+      ...shuffleArray(tenSums).slice(0, 2),
+      ...shuffleArray(teenSums).slice(0, 4),
+    ];
+
+    return shuffleArray(picked);
+  }
+
   const LEVEL_CONFIGS = {
     '1': {
       badge: 'Level 1 \u2022 The First Voyage',
@@ -108,6 +149,20 @@ window.CompassAbacus.Challenge = (function () {
       nextLevelLabel: 'Next: Basic Addition \u2192',
       usesVisualHints: true,
       buildQuestions: buildLevel2GradualQuestions,
+    },
+    addition: {
+      badge: 'Level 2 \u2022 Basic Addition',
+      kicker: 'Basic Addition \u2022 Single-Digit Sums',
+      title: 'Add Two Numbers on the Abacus',
+      instructionHtml:
+        'Add the two single-digit numbers together, then move the matching <strong>Tens</strong> and <strong>Ones</strong> beads up to show their sum!',
+      masteryTitle: 'Addition Combinations Log',
+      completionTitle: 'Addition Voyage Mastered',
+      completionBanner: 'Basic Addition Complete!',
+      nextLevelKey: 'master',
+      nextLevelLabel: 'Next: Addition Master \u2192',
+      usesVisualHints: true,
+      buildQuestions: buildAdditionQuestions,
     },
   };
 
