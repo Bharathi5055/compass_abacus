@@ -1741,6 +1741,99 @@ body.reduced-motion *::after {
 }
 
 /* ==========================================================================
+   Responsive Adjustments
+   ========================================================================== */
+@media (max-width: 820px) {
+  .abacus-workbench {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 540px) {
+  .menu-secondary-row {
+    grid-template-columns: 1fr;
+  }
+
+  .ship-readiness {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .readiness-item {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .readiness-divider {
+    width: 100%;
+    height: 1px;
+  }
+
+  .wooden-abacus-frame {
+    padding: 14px 12px 12px;
+  }
+
+  .abacus-rods-grid {
+    gap: 8px;
+    padding: 10px 8px;
+  }
+
+  .abacus-bead {
+    width: 44px;
+    margin-left: -22px;
+  }
+
+  .abacus-controls-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .abacus-action-group {
+    margin-left: 0;
+    justify-content: space-between;
+  }
+
+  .challenge-top-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .challenge-target-card {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 10px 14px;
+  }
+
+  .challenge-stats-row {
+    flex-wrap: wrap;
+  }
+
+  .progress-track {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .completion-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .preset-bearings {
+    justify-content: center;
+  }
+
+  .home-level-selector {
+    grid-template-columns: 1fr;
+  }
+
+  .voyage-mode-tabs {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+
+/* ==========================================================================
    Level 3: Two-Column Place Value Lesson & Interactive Demos
    ========================================================================== */
 .column-lesson-box {

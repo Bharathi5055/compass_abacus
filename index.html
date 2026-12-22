@@ -290,6 +290,10 @@
             <span class="choice-tag">Level 4 &bull; Ch. 12</span>
             <span class="choice-name">First Declination Storm</span>
           </button>
+          <button type="button" id="homeSelectThreeNumberAdd" class="level-choice-btn level-choice-btn--shift" data-level="threeNumberAdd" aria-checked="false" role="radio">
+            <span class="choice-tag">Level 5 &bull; Declination Shift &bull; Ch. 13</span>
+            <span class="choice-name">Three-Number Addition</span>
+          </button>
         </div>
 
         <!-- Primary Home Menu Controls -->
@@ -339,6 +343,7 @@
         </div>
       </section>
     </main>
+
     <!-- LEVEL 1 LAUNCH / AZIMUTH ABACUS WORKBENCH (Activated by Play Game) -->
     <section id="voyageScreen" class="screen" aria-labelledby="voyageHeading" hidden>
       <div class="voyage-panel">
@@ -381,6 +386,9 @@
             </button>
             <button type="button" id="tabDeclinationStormMode" class="mode-tab" role="tab" aria-selected="false">
               Level 4: Storm
+            </button>
+            <button type="button" id="tabThreeNumberAddMode" class="mode-tab" role="tab" aria-selected="false">
+              Level 5: 3-Num Add
             </button>
             <button type="button" id="tabExploreMode" class="mode-tab" role="tab" aria-selected="false">
               Free Explore
@@ -563,6 +571,19 @@
             <p id="subGuideMessage" class="guide-step-message"></p>
           </div>
 
+          <!-- Phase 13 Three-Number Addition Immediate Feedback Bar -->
+          <div id="threeNumLiveBar" class="three-num-live-bar" hidden>
+            <div class="three-num-terms" id="threeNumTermChips"></div>
+            <div class="three-num-status">
+              <span id="threeNumLiveFeedback" class="live-feedback-pill is-tracking">
+                Slide beads up &bull; Running Total: 0
+              </span>
+              <button type="button" id="btnThreeNumLoadFirst" class="hint-toggle-btn">
+                Load First
+              </button>
+            </div>
+          </div>
+
           <!-- Level 2 Gradual Concept & Visual Hint Panel -->
           <div id="visualHintBox" class="visual-hint-box" hidden>
             <div class="visual-hint-header">
@@ -593,6 +614,7 @@
 
           <div id="challengeFeedback" class="challenge-feedback" hidden></div>
         </div>
+
         <!-- Free Explore Intro (Hidden when Challenge Mode is active) -->
         <div id="exploreIntro" class="voyage-intro" hidden>
           <h2 class="voyage-title">Azimuth Needle Abacus</h2>
@@ -823,6 +845,7 @@
       </div>
     </section>
   </div>
+
   <!-- INSTRUCTIONS MODAL (Captain's Log) -->
   <div id="instructionsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="instructionsTitle" hidden>
     <div class="modal-card">

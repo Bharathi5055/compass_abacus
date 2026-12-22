@@ -590,6 +590,67 @@ window.CompassAbacus.Challenge = (function () {
     ];
   }
 
+  function buildThreeNumberAdditionQuestions() {
+    const toThreeAdd = ([a, b, c], tier, tierLabel) => {
+      const target = a + b + c;
+      return {
+        kind: 'threeNumAdd',
+        terms: [a, b, c],
+        target,
+        tier,
+        tierLabel,
+        display: `${a} + ${b} + ${c}`,
+        subtext: `Tier ${tier} \u2022 3-Number Sum`,
+        badgeLabel: `${a}+${b}+${c}=${target}`,
+      };
+    };
+
+    // Q1-Q3: Tier 1 (Three single-digit numbers, sums 10-24)
+    const tier1 = shuffleArray([
+      [3, 4, 5],
+      [6, 2, 7],
+      [4, 8, 3],
+      [5, 6, 4],
+      [7, 5, 6],
+      [8, 4, 9],
+    ]).slice(0, 3);
+
+    // Q4-Q6: Tier 2 (Mixed single & two-digit triplets, sums 25-58)
+    const tier2 = shuffleArray([
+      [12, 7, 8],
+      [16, 9, 7],
+      [23, 8, 6],
+      [18, 14, 7],
+      [25, 13, 9],
+      [27, 15, 8],
+    ]).slice(0, 3);
+
+    // Q7-Q8: Tier 3 (Three two-digit numbers within 99, sums 55-98)
+    const tier3 = shuffleArray([
+      [24, 15, 18],
+      [31, 22, 19],
+      [28, 25, 24],
+      [34, 27, 26],
+      [37, 29, 25],
+    ]).slice(0, 2);
+
+    // Q9-Q10: Tier 4 (Declination Shift into Hundreds! 3-column sums 110-230)
+    const tier4 = shuffleArray([
+      [45, 38, 32],
+      [54, 42, 36],
+      [64, 58, 49],
+      [72, 46, 38],
+      [68, 57, 46],
+    ]).slice(0, 2);
+
+    return [
+      ...tier1.map((t) => toThreeAdd(t, 1, 'Tier 1 \u2022 Single-Digit Triplets')),
+      ...tier2.map((t) => toThreeAdd(t, 2, 'Tier 2 \u2022 Mixed Two-Digit Triplets')),
+      ...tier3.map((t) => toThreeAdd(t, 3, 'Tier 3 \u2022 Two-Digit Sums')),
+      ...tier4.map((t) => toThreeAdd(t, 4, 'Tier 4 \u2022 Shift Into Hundreds')),
+    ];
+  }
+
   const LEVEL_CONFIGS = {
     '1': {
       badge: 'Level 1 \u2022 The First Voyage',
@@ -741,6 +802,21 @@ window.CompassAbacus.Challenge = (function () {
       stormTheme: true,
       declinationStorm: true,
       buildQuestions: buildDeclinationStormQuestions,
+    },
+    threeNumberAdd: {
+      badge: 'Level 5 \u2022 Declination Shift',
+      kicker: 'Phase 13 \u2022 Three-Number Addition',
+      title: 'Add Three Numbers on the Abacus',
+      instructionHtml:
+        'Calculate the total of all three numbers using the <strong>Hundreds</strong>, <strong>Tens</strong>, and <strong>Ones</strong> beads with live progress feedback!',
+      masteryTitle: 'Three-Number Addition Log',
+      completionTitle: 'Declination Shift Mastered',
+      completionBanner: 'Level 5 Phase 13 Complete!',
+      nextLevelKey: null,
+      nextLevelLabel: '',
+      usesVisualHints: true,
+      twoColumn: false,
+      buildQuestions: buildThreeNumberAdditionQuestions,
     },
   };
 
@@ -1311,6 +1387,63 @@ window.CompassAbacus.Challenge = (function () {
     renderVisualHint();
   }
 
+  function renderThreeNumLiveBar() {
+    const isThreeNum =
+      state.mode === 'challenge' &&
+      state.level === 'threeNumberAdd' &&
+      !state.completed;
+    if (!els.threeNumLiveBar) return;
+    els.threeNumLiveBar.hidden = !isThreeNum;
+    if (!isThreeNum) return;
+
+    const question = state.questions[state.currentIndex];
+    const [a, b, c] = question.terms;
+    const current = window.CompassAbacus.Abacus
+      ? window.CompassAbacus.Abacus.getValue()
+      : 0;
+    const step1 = a;
+    const step2 = a + b;
+    const target = question.target;
+
+    if (els.threeNumTermChips) {
+      els.threeNumTermChips.innerHTML = '';
+      [
+        { label: `1st: ${a}`, threshold: step1 },
+        { label: `+ ${b} (= ${step2})`, threshold: step2 },
+        { label: `+ ${c} (= ?)`, threshold: target },
+      ].forEach((chip) => {
+        const span = document.createElement('span');
+        span.className = `term-chip${current >= chip.threshold ? ' is-reached' : ''}`;
+        span.textContent = chip.label;
+        els.threeNumTermChips.appendChild(span);
+      });
+    }
+
+    if (els.btnThreeNumLoadFirst) {
+      els.btnThreeNumLoadFirst.textContent = `Load ${a}`;
+    }
+
+    if (els.threeNumLiveFeedback) {
+      els.threeNumLiveFeedback.classList.remove('is-tracking', 'is-match', 'is-over');
+      if (current === target) {
+        els.threeNumLiveFeedback.classList.add('is-match');
+        els.threeNumLiveFeedback.textContent = `Exact Total: ${current}! Click Check Bearing \u2713`;
+      } else if (current > target) {
+        els.threeNumLiveFeedback.classList.add('is-over');
+        els.threeNumLiveFeedback.textContent = `Too High (${current}) \u2014 Slide ${current - target} down`;
+      } else if (current === step2) {
+        els.threeNumLiveFeedback.classList.add('is-tracking');
+        els.threeNumLiveFeedback.textContent = `At ${step2}! Now add ${c} more`;
+      } else if (current === step1) {
+        els.threeNumLiveFeedback.classList.add('is-tracking');
+        els.threeNumLiveFeedback.textContent = `At ${step1}! Add ${b} next`;
+      } else {
+        els.threeNumLiveFeedback.classList.add('is-tracking');
+        els.threeNumLiveFeedback.textContent = `Running Total: ${current} (${target - current} to go)`;
+      }
+    }
+  }
+
   function stopPressureDrift() {
     if (state.pressureTimerId !== null) {
       window.clearInterval(state.pressureTimerId);
@@ -1580,8 +1713,6 @@ window.CompassAbacus.Challenge = (function () {
       els.btnLoadFirstAddend.textContent = `Load ${a} onto Abacus`;
     }
   }
-
-  function renderThreeNumLiveBar() {}
 
   function renderCurrentQuestion() {
     const cfg = LEVEL_CONFIGS[state.level];
