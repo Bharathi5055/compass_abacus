@@ -451,6 +451,57 @@ window.CompassAbacus.Challenge = (function () {
     ];
   }
 
+  function buildTwoDigitSubtractionQuestions() {
+    const directPool = [];
+    const borrowPool = [];
+
+    for (let a = 24; a <= 98; a += 1) {
+      for (let b = 11; b <= a - 11; b += 1) {
+        const aOnes = a % 10;
+        const bOnes = b % 10;
+        if (aOnes === 0 || bOnes === 0) continue;
+
+        const diff = a - b;
+        if (diff < 10) continue;
+
+        const needsBorrow = aOnes < bOnes;
+        const q = {
+          kind: 'twoDigitSub',
+          terms: [a, b],
+          target: diff,
+          display: `${a} \u2212 ${b}`,
+          subtext: needsBorrow ? 'Borrow 1 Ten \u2192 10 Ones' : 'Subtract Ones & Tens',
+          needsBorrow,
+          badgeLabel: `${a}-${b}=${diff}`,
+        };
+
+        if (needsBorrow) borrowPool.push(q);
+        else directPool.push(q);
+      }
+    }
+
+    const picked = [];
+    const usedDiffs = new Set();
+
+    const pickDistinct = (pool, count) => {
+      let added = 0;
+      for (const item of shuffleArray(pool)) {
+        if (added >= count) break;
+        if (!usedDiffs.has(item.target)) {
+          usedDiffs.add(item.target);
+          picked.push(item);
+          added += 1;
+        }
+      }
+    };
+
+    // Start with 6 direct two-digit subtractions, then 4 borrowing two-digit subtractions
+    pickDistinct(directPool, 6);
+    pickDistinct(borrowPool, 4);
+
+    return picked;
+  }
+
   const LEVEL_CONFIGS = {
     '1': {
       badge: 'Level 1 \u2022 The First Voyage',
@@ -569,6 +620,22 @@ window.CompassAbacus.Challenge = (function () {
       twoColumn: true,
       stormTheme: true,
       buildQuestions: buildSubtractionBasicsQuestions,
+    },
+    subtractionChallenge: {
+      badge: 'Level 4 \u2022 Subtraction Challenge',
+      kicker: 'Phase 11 \u2022 Two-Digit Subtraction',
+      title: 'Two-Digit Column Subtraction',
+      instructionHtml:
+        'Use the <strong>Tens</strong> and <strong>Ones</strong> columns to subtract two-digit numbers! Follow the interactive 3-step guide below.',
+      masteryTitle: 'Two-Digit Subtraction Log',
+      completionTitle: 'Subtraction Challenge Mastered',
+      completionBanner: 'Level 4 Phase 11 Complete!',
+      nextLevelKey: 'declinationStorm',
+      nextLevelLabel: 'Next: First Declination Storm \u2192',
+      usesVisualHints: true,
+      twoColumn: true,
+      stormTheme: true,
+      buildQuestions: buildTwoDigitSubtractionQuestions,
     },
   };
 

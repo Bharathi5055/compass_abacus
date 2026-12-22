@@ -273,6 +273,10 @@
             <span class="choice-tag">Level 4 &bull; Ch. 10</span>
             <span class="choice-name">Subtraction Basics (Take-Away)</span>
           </button>
+          <button type="button" id="homeSelectSubChallenge" class="level-choice-btn level-choice-btn--storm" data-level="subtractionChallenge" aria-checked="false" role="radio">
+            <span class="choice-tag">Level 4 &bull; Ch. 11</span>
+            <span class="choice-name">Subtraction Challenge (2-Digit)</span>
+          </button>
         </div>
 
         <!-- Primary Home Menu Controls -->
@@ -358,6 +362,9 @@
             </button>
             <button type="button" id="tabSubBasicsMode" class="mode-tab" role="tab" aria-selected="false">
               Level 4: Subtraction
+            </button>
+            <button type="button" id="tabSubChallengeMode" class="mode-tab" role="tab" aria-selected="false">
+              Level 4: 2-Digit Sub
             </button>
             <button type="button" id="tabExploreMode" class="mode-tab" role="tab" aria-selected="false">
               Free Explore
@@ -487,6 +494,22 @@
                 Reset to Start
               </button>
             </div>
+          </div>
+
+          <!-- Phase 11 Interactive Column Subtraction Guide -->
+          <div id="subChallengeGuide" class="sub-challenge-guide" hidden>
+            <div class="guide-steps-row" role="tablist" aria-label="Interactive Subtraction Steps">
+              <button type="button" id="btnSubStep1" class="guide-step-btn is-active" data-step="1">
+                1. Start Beads
+              </button>
+              <button type="button" id="btnSubStep2" class="guide-step-btn" data-step="2">
+                2. Subtract Ones
+              </button>
+              <button type="button" id="btnSubStep3" class="guide-step-btn" data-step="3">
+                3. Subtract Tens
+              </button>
+            </div>
+            <p id="subGuideMessage" class="guide-step-message"></p>
           </div>
 
           <!-- Level 2 Gradual Concept & Visual Hint Panel -->
