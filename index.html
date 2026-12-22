@@ -261,6 +261,10 @@
             <span class="choice-tag">Level 3 &bull; Ch. 7</span>
             <span class="choice-name">Ones &amp; Tens Place Values</span>
           </button>
+          <button type="button" id="homeSelectTwoDigitAdd" class="level-choice-btn" data-level="twoDigitAdd" aria-checked="false" role="radio">
+            <span class="choice-tag">Level 3 &bull; Ch. 8</span>
+            <span class="choice-name">Two-Digit Addition</span>
+          </button>
         </div>
 
         <!-- Primary Home Menu Controls -->
@@ -337,6 +341,9 @@
             </button>
             <button type="button" id="tabColumnsMode" class="mode-tab" role="tab" aria-selected="false">
               Level 3: Ones &amp; Tens
+            </button>
+            <button type="button" id="tabTwoDigitAddMode" class="mode-tab" role="tab" aria-selected="false">
+              Level 3: 2-Digit Add
             </button>
             <button type="button" id="tabExploreMode" class="mode-tab" role="tab" aria-selected="false">
               Free Explore
@@ -419,6 +426,21 @@
                   Start Practice Challenges &rarr;
                 </button>
               </div>
+            </div>
+          </div>
+
+          <!-- Phase 8 Two-Digit Addition Interactive Helper -->
+          <div id="twoDigitHelperBar" class="two-digit-helper" hidden>
+            <div class="helper-info">
+              <span class="helper-pill" id="twoDigitStageTag">Column Addition</span>
+              <span class="helper-equation-breakdown" id="twoDigitBreakdownText">
+                Add the Tens and Ones columns to find the sum.
+              </span>
+            </div>
+            <div class="helper-actions">
+              <button type="button" id="btnLoadFirstAddend" class="hint-toggle-btn">
+                Load First Number
+              </button>
             </div>
           </div>
 

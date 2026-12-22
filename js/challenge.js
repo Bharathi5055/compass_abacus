@@ -269,6 +269,62 @@ window.CompassAbacus.Challenge = (function () {
     });
   }
 
+  function buildTwoDigitAdditionQuestions() {
+    const noCarryPool = [];
+    const carryPool = [];
+
+    for (let a = 11; a <= 78; a += 1) {
+      for (let b = 11; b <= 78; b += 1) {
+        if (a > b) continue;
+        const sum = a + b;
+        if (sum > 99) continue;
+
+        const aOnes = a % 10;
+        const bOnes = b % 10;
+        if (aOnes === 0 || bOnes === 0) continue;
+
+        const flip = Math.random() < 0.5;
+        const left = flip ? b : a;
+        const right = flip ? a : b;
+        const hasCarry = aOnes + bOnes >= 10;
+
+        const q = {
+          kind: 'twoDigitAdd',
+          terms: [left, right],
+          target: sum,
+          display: `${left} + ${right}`,
+          subtext: hasCarry ? 'Regroup 10 Ones \u2192 1 Ten' : 'Add Ones & Tens',
+          hasCarry,
+          badgeLabel: `${left}+${right}=${sum}`,
+        };
+
+        if (hasCarry) carryPool.push(q);
+        else noCarryPool.push(q);
+      }
+    }
+
+    const picked = [];
+    const usedSums = new Set();
+
+    const pickDistinct = (pool, count) => {
+      let added = 0;
+      for (const item of shuffleArray(pool)) {
+        if (added >= count) break;
+        if (!usedSums.has(item.target)) {
+          usedSums.add(item.target);
+          picked.push(item);
+          added += 1;
+        }
+      }
+    };
+
+    // Start gradually with 6 non-carrying two-digit sums, then 4 carrying two-digit sums
+    pickDistinct(noCarryPool, 6);
+    pickDistinct(carryPool, 4);
+
+    return picked;
+  }
+
   const LEVEL_CONFIGS = {
     '1': {
       badge: 'Level 1 \u2022 The First Voyage',
@@ -341,6 +397,21 @@ window.CompassAbacus.Challenge = (function () {
       usesVisualHints: true,
       twoColumn: true,
       buildQuestions: buildColumnPracticeQuestions,
+    },
+    twoDigitAdd: {
+      badge: 'Level 3 \u2022 Two-Digit Addition',
+      kicker: 'Phase 8 \u2022 Two-Digit Column Addition',
+      title: 'Add Two-Digit Numbers',
+      instructionHtml:
+        'Use the <strong>Tens</strong> and <strong>Ones</strong> columns to calculate each two-digit sum! Load the first number or slide beads up directly.',
+      masteryTitle: 'Two-Digit Addition Log',
+      completionTitle: 'Two-Digit Addition Mastered',
+      completionBanner: 'Level 3 Phase 8 Complete!',
+      nextLevelKey: 'columnAccuracy',
+      nextLevelLabel: 'Next: Column Accuracy \u2192',
+      usesVisualHints: true,
+      twoColumn: true,
+      buildQuestions: buildTwoDigitAdditionQuestions,
     },
   };
 
@@ -920,7 +991,32 @@ window.CompassAbacus.Challenge = (function () {
 
   function renderColumnAccuracyBar() {}
 
-  function renderTwoDigitHelper() {}
+  function renderTwoDigitHelper() {
+    const isTwoDigitAdd =
+      state.mode === 'challenge' && state.level === 'twoDigitAdd' && !state.completed;
+    if (!els.twoDigitHelperBar) return;
+    els.twoDigitHelperBar.hidden = !isTwoDigitAdd;
+    if (!isTwoDigitAdd) return;
+
+    const question = state.questions[state.currentIndex];
+    const [a, b] = question.terms;
+    const aT = Math.floor(a / 10);
+    const aO = a % 10;
+    const bT = Math.floor(b / 10);
+    const bO = b % 10;
+
+    if (els.twoDigitStageTag) {
+      els.twoDigitStageTag.textContent = question.hasCarry
+        ? 'With Regrouping'
+        : 'Direct Column Add';
+    }
+    if (els.twoDigitBreakdownText) {
+      els.twoDigitBreakdownText.textContent = `${a} (${aT}T ${aO}O) + ${b} (${bT}T ${bO}O) \u2014 slide beads up on Tens & Ones`;
+    }
+    if (els.btnLoadFirstAddend) {
+      els.btnLoadFirstAddend.textContent = `Load ${a} onto Abacus`;
+    }
+  }
 
   function renderThreeNumLiveBar() {}
 
