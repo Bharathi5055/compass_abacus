@@ -65,6 +65,21 @@ window.CompassAbacus.Challenge = (function () {
     return shuffleArray([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).map(toNumberQuestion);
   }
 
+  function buildLevel2GradualQuestions() {
+    const warmUpPool = shuffleArray([3, 4, 5, 6, 7, 8, 9]);
+    const q1 = warmUpPool[0];
+    const q2 = 10;
+
+    const q3 = shuffleArray([11, 12, 13])[0];
+    const q4 = shuffleArray([14, 15])[0];
+
+    const remainingTeens = shuffleArray(
+      [11, 12, 13, 14, 15, 16, 17, 18, 19].filter((n) => n !== q3 && n !== q4)
+    ).slice(0, 5);
+
+    return [q1, q2, q3, q4, ...remainingTeens, 20].map(toNumberQuestion);
+  }
+
   const LEVEL_CONFIGS = {
     '1': {
       badge: 'Level 1 \u2022 The First Voyage',
@@ -79,6 +94,20 @@ window.CompassAbacus.Challenge = (function () {
       nextLevelLabel: 'Next: Level 2 (1\u201320) \u2192',
       usesVisualHints: false,
       buildQuestions: buildLevel1Questions,
+    },
+    '2': {
+      badge: 'Level 2 \u2022 Bead Navigation',
+      kicker: 'Number Representation \u2022 1 to 20',
+      title: 'Represent Numbers 1 to 20',
+      instructionHtml:
+        'Combine <strong>Tens</strong> and <strong>Ones</strong> beads to represent numbers up to 20. Follow the gradual place-value guide below!',
+      masteryTitle: 'Level 2 Challenges (1\u201320)',
+      completionTitle: 'Bead Navigation Mastered',
+      completionBanner: 'Level 2 Complete!',
+      nextLevelKey: 'addition',
+      nextLevelLabel: 'Next: Basic Addition \u2192',
+      usesVisualHints: true,
+      buildQuestions: buildLevel2GradualQuestions,
     },
   };
 
