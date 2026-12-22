@@ -380,6 +380,77 @@ window.CompassAbacus.Challenge = (function () {
     return shuffleArray(picked);
   }
 
+  function toSubtractionQuestion(a, b, stage, stageLabel) {
+    const diff = a - b;
+    return {
+      kind: 'subtraction',
+      terms: [a, b],
+      target: diff,
+      display: `${a} \u2212 ${b}`,
+      subtext: `Start at ${a}, Take ${b}`,
+      stage,
+      stageLabel,
+      badgeLabel: `${a}-${b}=${diff}`,
+    };
+  }
+
+  function buildSubtractionBasicsQuestions() {
+    // 10 gradually harder subtraction questions:
+    // Q1-Q3: Simple Ones subtraction (a <= 9, b <= 4)
+    const tier1 = shuffleArray([
+      [5, 2],
+      [6, 2],
+      [7, 3],
+      [8, 3],
+      [9, 4],
+      [6, 3],
+    ]).slice(0, 3);
+
+    // Q4-Q5: Larger Ones subtraction (a in 7..9, b in 4..6)
+    const tier2 = shuffleArray([
+      [8, 5],
+      [9, 5],
+      [9, 6],
+      [8, 4],
+      [7, 4],
+    ]).slice(0, 2);
+
+    // Q6-Q7: Teen subtraction without borrowing (12..19 - 2..7, aOnes > b)
+    const tier3 = shuffleArray([
+      [14, 3],
+      [16, 4],
+      [18, 5],
+      [17, 3],
+      [19, 6],
+    ]).slice(0, 2);
+
+    // Q8-Q9: Subtract from 10 / borrow across 10 (10..15 - 4..7, aOnes < b)
+    const tier4 = shuffleArray([
+      [10, 4],
+      [10, 6],
+      [12, 5],
+      [13, 6],
+      [14, 7],
+    ]).slice(0, 2);
+
+    // Q10: Storm Squall Capstone (16..20 - 7..9)
+    const tier5 = shuffleArray([
+      [16, 8],
+      [17, 9],
+      [18, 9],
+      [20, 7],
+      [20, 8],
+    ]).slice(0, 1);
+
+    return [
+      ...tier1.map(([a, b]) => toSubtractionQuestion(a, b, 1, 'Stage 1 \u2022 Calm Ones Takeaway')),
+      ...tier2.map(([a, b]) => toSubtractionQuestion(a, b, 2, 'Stage 2 \u2022 Deeper Ones Takeaway')),
+      ...tier3.map(([a, b]) => toSubtractionQuestion(a, b, 3, 'Stage 3 \u2022 Teen Subtraction')),
+      ...tier4.map(([a, b]) => toSubtractionQuestion(a, b, 4, 'Stage 4 \u2022 Crossing Ten')),
+      ...tier5.map(([a, b]) => toSubtractionQuestion(a, b, 5, 'Stage 5 \u2022 Storm Squall Capstone')),
+    ];
+  }
+
   const LEVEL_CONFIGS = {
     '1': {
       badge: 'Level 1 \u2022 The First Voyage',
@@ -482,6 +553,22 @@ window.CompassAbacus.Challenge = (function () {
       usesVisualHints: true,
       twoColumn: true,
       buildQuestions: buildColumnAccuracyQuestions,
+    },
+    subtractionBasics: {
+      badge: 'Level 4 \u2022 Storm Approaching',
+      kicker: 'Phase 10 \u2022 Subtraction Basics',
+      title: 'Subtract Using Abacus Beads',
+      instructionHtml:
+        'The starting number is loaded on the beads. Slide beads <strong>DOWN</strong> out of the active deck to subtract the second number!',
+      masteryTitle: 'Subtraction Basics Log',
+      completionTitle: 'Storm Weathered',
+      completionBanner: 'Level 4 Phase 10 Complete!',
+      nextLevelKey: 'subtractionChallenge',
+      nextLevelLabel: 'Next: 2-Digit Subtraction \u2192',
+      usesVisualHints: true,
+      twoColumn: true,
+      stormTheme: true,
+      buildQuestions: buildSubtractionBasicsQuestions,
     },
   };
 
@@ -1056,8 +1143,92 @@ window.CompassAbacus.Challenge = (function () {
   function syncDeclinationEnvironment() {}
   function renderPressureGaugeUI() {}
 
-  function renderSubtractionHelper() {}
-  function renderSubChallengeGuideSteps() {}
+  function renderSubtractionHelper() {
+    const isSub =
+      state.mode === 'challenge' &&
+      (state.level === 'subtractionBasics' || state.level === 'subtractionChallenge') &&
+      !state.completed;
+    if (els.subtractionHelperBar) {
+      els.subtractionHelperBar.hidden = !isSub;
+    }
+    if (els.subChallengeGuide) {
+      els.subChallengeGuide.hidden = !(
+        state.mode === 'challenge' &&
+        state.level === 'subtractionChallenge' &&
+        !state.completed
+      );
+    }
+    if (!isSub) return;
+
+    const question = state.questions[state.currentIndex];
+    const [a, b] = question.terms;
+    const aT = Math.floor(a / 10);
+    const aO = a % 10;
+    const bT = Math.floor(b / 10);
+    const bO = b % 10;
+
+    if (state.level === 'subtractionChallenge') {
+      if (els.subtractionStageTag) {
+        els.subtractionStageTag.textContent = question.needsBorrow
+          ? 'With Borrowing'
+          : 'Direct Column Sub';
+      }
+      if (els.subtractionBreakdownText) {
+        els.subtractionBreakdownText.textContent = `${a} (${aT}T ${aO}O) \u2212 ${b} (${bT}T ${bO}O) \u2014 subtract Ones, then Tens`;
+      }
+      if (els.btnReloadMinuend) {
+        els.btnReloadMinuend.textContent = `Reset Start (${a})`;
+      }
+      renderSubChallengeGuideSteps();
+      return;
+    }
+
+    if (els.subtractionStageTag) {
+      els.subtractionStageTag.textContent = question.stageLabel;
+    }
+    if (els.subtractionBreakdownText) {
+      els.subtractionBreakdownText.textContent =
+        aO < b && a >= 10
+          ? `Start with ${a}. To subtract ${b}, trade 1 Ten for 10 Ones or count down ${b} steps!`
+          : `Start with ${a}. Slide ${b} bead${b === 1 ? '' : 's'} DOWN from the active deck.`;
+    }
+    if (els.btnReloadMinuend) {
+      els.btnReloadMinuend.textContent = `Reset Start (${a})`;
+    }
+  }
+
+  function renderSubChallengeGuideSteps() {
+    if (state.level !== 'subtractionChallenge' || !els.subGuideMessage) return;
+    const question = state.questions[state.currentIndex];
+    const [a, b] = question.terms;
+    const aT = Math.floor(a / 10);
+    const aO = a % 10;
+    const bT = Math.floor(b / 10);
+    const bO = b % 10;
+    const ansT = Math.floor(question.target / 10);
+    const ansO = question.target % 10;
+
+    [
+      [els.btnSubStep1, 1],
+      [els.btnSubStep2, 2],
+      [els.btnSubStep3, 3],
+    ].forEach(([btn, stepNum]) => {
+      if (!btn) return;
+      btn.classList.toggle('is-active', state.subGuideStep === stepNum);
+    });
+
+    if (state.subGuideStep === 1) {
+      els.subGuideMessage.textContent = `Step 1: Start with ${a} already loaded on the two columns — ${aT} Tens beads (${aT * 10}) and ${aO} Ones beads (${aO}).`;
+    } else if (state.subGuideStep === 2) {
+      els.subGuideMessage.textContent = question.needsBorrow
+        ? `Step 2 (Ones): ${aO} Ones is smaller than ${bO} Ones! Borrow 1 Ten (10) so you have ${aO + 10} Ones, then subtract ${bO} to leave ${ansO} Ones.`
+        : `Step 2 (Ones): Slide ${bO} bead${b === 1 ? '' : 's'} DOWN on the Ones column (${aO} \u2212 ${bO} = ${ansO} Ones).`;
+    } else {
+      els.subGuideMessage.textContent = question.needsBorrow
+        ? `Step 3 (Tens): After borrowing 1 Ten, ${aT - 1} Tens remain. Subtract ${bT} Ten${bT === 1 ? '' : 's'} to leave ${ansT} Tens (${ansT * 10}) \u2192 Total ${question.target}!`
+        : `Step 3 (Tens): Slide ${bT} bead${bT === 1 ? '' : 's'} DOWN on the Tens column (${aT} \u2212 ${bT} = ${ansT} Tens) \u2192 Total ${question.target}!`;
+    }
+  }
 
   function setColumnPillStatus(pillEl, status, text) {
     if (!pillEl) return;

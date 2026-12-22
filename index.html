@@ -269,6 +269,10 @@
             <span class="choice-tag">Level 3 &bull; Ch. 9</span>
             <span class="choice-name">Column Accuracy (Tens &amp; Ones)</span>
           </button>
+          <button type="button" id="homeSelectSubBasics" class="level-choice-btn level-choice-btn--storm" data-level="subtractionBasics" aria-checked="false" role="radio">
+            <span class="choice-tag">Level 4 &bull; Ch. 10</span>
+            <span class="choice-name">Subtraction Basics (Take-Away)</span>
+          </button>
         </div>
 
         <!-- Primary Home Menu Controls -->
@@ -351,6 +355,9 @@
             </button>
             <button type="button" id="tabColAccuracyMode" class="mode-tab" role="tab" aria-selected="false">
               Level 3: Col Accuracy
+            </button>
+            <button type="button" id="tabSubBasicsMode" class="mode-tab" role="tab" aria-selected="false">
+              Level 4: Subtraction
             </button>
             <button type="button" id="tabExploreMode" class="mode-tab" role="tab" aria-selected="false">
               Free Explore
@@ -464,6 +471,21 @@
             <div class="col-mistakes-pill">
               <span class="stat-label">Mistakes</span>
               <strong id="accuracyMistakeCount">0</strong>
+            </div>
+          </div>
+
+          <!-- Phase 10 / 11 Subtraction Helper & Interactive Instruction -->
+          <div id="subtractionHelperBar" class="two-digit-helper subtraction-helper" hidden>
+            <div class="helper-info">
+              <span class="helper-pill helper-pill--storm" id="subtractionStageTag">Stage 1 &bull; Calm Takeaway</span>
+              <span class="helper-equation-breakdown" id="subtractionBreakdownText">
+                Starting beads are loaded. Slide beads DOWN to subtract!
+              </span>
+            </div>
+            <div class="helper-actions">
+              <button type="button" id="btnReloadMinuend" class="hint-toggle-btn">
+                Reset to Start
+              </button>
             </div>
           </div>
 
