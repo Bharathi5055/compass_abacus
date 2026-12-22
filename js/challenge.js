@@ -1,0 +1,1460 @@
+/**
+ * Unified challenge controller for:
+ * - Level 1: Number Recognition (1-10)
+ * - Level 2: Bead Navigation - Number Representation (1-20)
+ * - Level 2 (Ch. 5): Basic Addition (two single-digit numbers)
+ * - Level 2 (Ch. 6): Addition Master (harder sums up to 20)
+ * - Level 3 (Ch. 7): The Column Challenge — Ones and Tens (two-column abacus, demos & practice)
+ */
+window.CompassAbacus = window.CompassAbacus || {};
+
+window.CompassAbacus.Challenge = (function () {
+  const TOTAL_QUESTIONS = 10;
+
+  const NUMBER_WORDS = {
+    1: 'One',
+    2: 'Two',
+    3: 'Three',
+    4: 'Four',
+    5: 'Five',
+    6: 'Six',
+    7: 'Seven',
+    8: 'Eight',
+    9: 'Nine',
+    10: 'Ten',
+    11: 'Eleven',
+    12: 'Twelve',
+    13: 'Thirteen',
+    14: 'Fourteen',
+    15: 'Fifteen',
+    16: 'Sixteen',
+    17: 'Seventeen',
+    18: 'Eighteen',
+    19: 'Nineteen',
+    20: 'Twenty',
+  };
+
+  const PRAISE_PHRASES = [
+    'Brilliant sailing!',
+    'Spot on, Navigator!',
+    'Smooth waters!',
+    'Captain-level math!',
+    'Right on course!',
+  ];
+
+  function shuffleArray(items) {
+    const arr = [...items];
+    for (let i = arr.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function toNumberQuestion(n) {
+    return {
+      kind: 'number',
+      target: n,
+      display: String(n),
+      subtext: NUMBER_WORDS[n] || '',
+      badgeLabel: String(n),
+    };
+  }
+
+  function buildLevel1Questions() {
+    return shuffleArray([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).map(toNumberQuestion);
+  }
+
+  const LEVEL_CONFIGS = {
+    '1': {
+      badge: 'Level 1 \u2022 The First Voyage',
+      kicker: 'Number Recognition \u2022 1 to 10',
+      title: 'Match the Target Number',
+      instructionHtml:
+        'Click or drag the beads up into the active deck to match the number shown. Use <strong>Ones</strong> for 1\u20139, and <strong>1 Tens bead</strong> for 10!',
+      masteryTitle: 'Numbers 1\u201310 Log',
+      completionTitle: 'Harbour Mastered',
+      completionBanner: 'Level 1 Complete!',
+      nextLevelKey: '2',
+      nextLevelLabel: 'Next: Level 2 (1\u201320) \u2192',
+      usesVisualHints: false,
+      buildQuestions: buildLevel1Questions,
+    },
+  };
+
+  const state = {
+    level: '1',
+    mode: 'challenge', // 'challenge' | 'explore'
+    columnActivity: 'demo', // 'demo' | 'practice' (used when level === 'columns')
+    demoIndex: 0,
+    subGuideStep: 1,
+    pressure: 85,
+    pressureTimerId: null,
+    questions: [],
+    currentIndex: 0,
+    score: 0,
+    firstTryCount: 0,
+    totalMistakes: 0,
+    attemptsOnCurrent: 0,
+    currentSolved: false,
+    hintExpanded: false,
+    results: [],
+    completed: false,
+  };
+
+  const els = {};
+
+  function normalizeLevelKey(level) {
+    const key = String(level || '1');
+    return LEVEL_CONFIGS[key] ? key : '1';
+  }
+
+  function cacheElements() {
+    els.tabLevel1Mode = document.getElementById('tabLevel1Mode');
+    els.tabLevel2Mode = document.getElementById('tabLevel2Mode');
+    els.tabAdditionMode = document.getElementById('tabAdditionMode');
+    els.tabMasterMode = document.getElementById('tabMasterMode');
+    els.tabColumnsMode = document.getElementById('tabColumnsMode');
+    els.tabTwoDigitAddMode = document.getElementById('tabTwoDigitAddMode');
+    els.tabColAccuracyMode = document.getElementById('tabColAccuracyMode');
+    els.tabSubBasicsMode = document.getElementById('tabSubBasicsMode');
+    els.tabSubChallengeMode = document.getElementById('tabSubChallengeMode');
+    els.tabDeclinationStormMode = document.getElementById('tabDeclinationStormMode');
+    els.tabThreeNumberAddMode = document.getElementById('tabThreeNumberAddMode');
+    els.tabExploreMode = document.getElementById('tabExploreMode');
+    els.voyageBadge = document.getElementById('voyageBadge');
+    els.topBarChartStatus = document.getElementById('topBarChartStatus');
+    const voyageScreen = document.getElementById('voyageScreen');
+    els.voyagePanel = voyageScreen ? voyageScreen.querySelector('.voyage-panel') : null;
+
+    els.challengeHud = document.getElementById('challengeHud');
+    els.challengeKicker = document.getElementById('challengeKicker');
+    els.voyageHeading = document.getElementById('voyageHeading');
+    els.challengeInstruction = document.getElementById('challengeInstruction');
+
+    els.columnLessonBox = document.getElementById('columnLessonBox');
+    els.btnColDemoTab = document.getElementById('btnColDemoTab');
+    els.btnColPracticeTab = document.getElementById('btnColPracticeTab');
+    els.liveExpandedText = document.getElementById('liveExpandedText');
+    els.demoLiveTens = document.getElementById('demoLiveTens');
+    els.demoLiveOnes = document.getElementById('demoLiveOnes');
+    els.colDemoDeck = document.getElementById('colDemoDeck');
+    els.demoStepBadge = document.getElementById('demoStepBadge');
+    els.btnDemoPrev = document.getElementById('btnDemoPrev');
+    els.btnDemoNext = document.getElementById('btnDemoNext');
+    els.demoPromptText = document.getElementById('demoPromptText');
+    els.demoExampleButtons = document.getElementById('demoExampleButtons');
+    els.btnStartColPractice = document.getElementById('btnStartColPractice');
+
+    els.twoDigitHelperBar = document.getElementById('twoDigitHelperBar');
+    els.twoDigitStageTag = document.getElementById('twoDigitStageTag');
+    els.twoDigitBreakdownText = document.getElementById('twoDigitBreakdownText');
+    els.btnLoadFirstAddend = document.getElementById('btnLoadFirstAddend');
+
+    els.columnAccuracyBar = document.getElementById('columnAccuracyBar');
+    els.colStatusTens = document.getElementById('colStatusTens');
+    els.colStatusOnes = document.getElementById('colStatusOnes');
+    els.accuracyMistakeCount = document.getElementById('accuracyMistakeCount');
+
+    els.subtractionHelperBar = document.getElementById('subtractionHelperBar');
+    els.subtractionStageTag = document.getElementById('subtractionStageTag');
+    els.subtractionBreakdownText = document.getElementById('subtractionBreakdownText');
+    els.btnReloadMinuend = document.getElementById('btnReloadMinuend');
+
+    els.subChallengeGuide = document.getElementById('subChallengeGuide');
+    els.btnSubStep1 = document.getElementById('btnSubStep1');
+    els.btnSubStep2 = document.getElementById('btnSubStep2');
+    els.btnSubStep3 = document.getElementById('btnSubStep3');
+    els.subGuideMessage = document.getElementById('subGuideMessage');
+
+    els.pressureGaugePanel = document.getElementById('pressureGaugePanel');
+    els.pressureGaugeNeedle = document.getElementById('pressureGaugeNeedle');
+    els.pressureGaugeStatus = document.getElementById('pressureGaugeStatus');
+    els.pressureBarFill = document.getElementById('pressureBarFill');
+    els.pressureTipText = document.getElementById('pressureTipText');
+    els.btnStormLoadStart = document.getElementById('btnStormLoadStart');
+
+    els.threeNumLiveBar = document.getElementById('threeNumLiveBar');
+    els.threeNumTermChips = document.getElementById('threeNumTermChips');
+    els.threeNumLiveFeedback = document.getElementById('threeNumLiveFeedback');
+    els.btnThreeNumLoadFirst = document.getElementById('btnThreeNumLoadFirst');
+
+    els.visualHintBox = document.getElementById('visualHintBox');
+    els.conceptStageBadge = document.getElementById('conceptStageBadge');
+    els.btnToggleHint = document.getElementById('btnToggleHint');
+    els.visualHintBody = document.getElementById('visualHintBody');
+    els.visualHintText = document.getElementById('visualHintText');
+    els.visualBeadDiagram = document.getElementById('visualBeadDiagram');
+    els.goalPillHundreds = document.getElementById('goalPillHundreds');
+    els.goalPillTens = document.getElementById('goalPillTens');
+    els.goalPillOnes = document.getElementById('goalPillOnes');
+
+    els.exploreIntro = document.getElementById('exploreIntro');
+    els.workbenchContainer = document.getElementById('workbenchContainer');
+    els.explorePresets = document.getElementById('explorePresets');
+    els.completionView = document.getElementById('completionView');
+
+    els.targetCard = document.getElementById('targetCard');
+    els.targetNumberDisplay = document.getElementById('targetNumberDisplay');
+    els.targetWordDisplay = document.getElementById('targetWordDisplay');
+    els.questionCounter = document.getElementById('questionCounter');
+    els.challengeProgressFill = document.getElementById('challengeProgressFill');
+    els.scorePill = document.getElementById('scorePill');
+    els.challengeScore = document.getElementById('challengeScore');
+    els.challengeFeedback = document.getElementById('challengeFeedback');
+
+    els.btnCheckAnswer = document.getElementById('btnCheckAnswer');
+    els.btnNextQuestion = document.getElementById('btnNextQuestion');
+
+    els.completionBanner = document.getElementById('completionBanner');
+    els.completionHeading = document.getElementById('completionHeading');
+    els.completionStars = document.getElementById('completionStars');
+    els.completionSummary = document.getElementById('completionSummary');
+    els.finalScoreValue = document.getElementById('finalScoreValue');
+    els.finalAccuracyValue = document.getElementById('finalAccuracyValue');
+    els.masteryTitle = document.getElementById('masteryTitle');
+    els.masteryBadges = document.getElementById('masteryBadges');
+    els.btnPlayAgain = document.getElementById('btnPlayAgain');
+    els.btnNextLevel = document.getElementById('btnNextLevel');
+    els.btnCompletionHome = document.getElementById('btnCompletionHome');
+  }
+
+  function hideFeedback() {
+    if (!els.challengeFeedback) return;
+    els.challengeFeedback.hidden = true;
+    els.challengeFeedback.textContent = '';
+    els.challengeFeedback.className = 'challenge-feedback';
+  }
+
+  function showFeedback(type, message) {
+    if (!els.challengeFeedback) return;
+    els.challengeFeedback.hidden = false;
+    els.challengeFeedback.textContent = message;
+    els.challengeFeedback.className = `challenge-feedback challenge-feedback--${type}`;
+  }
+
+  function clearRodGoalPills() {
+    if (els.goalPillHundreds) els.goalPillHundreds.hidden = true;
+    if (els.goalPillTens) els.goalPillTens.hidden = true;
+    if (els.goalPillOnes) els.goalPillOnes.hidden = true;
+  }
+
+  function getConceptStageInfo(questionIndex, question) {
+    const target = question.target;
+    const hundredsNeed = Math.floor(target / 100);
+    const tensNeed = Math.floor((target % 100) / 10);
+    const onesNeed = target % 10;
+
+    if (question.kind === 'threeNumAdd') {
+      const [a, b, c] = question.terms;
+      const partial = a + b;
+      const parts = [];
+      if (hundredsNeed > 0) {
+        parts.push(`${hundredsNeed} Hundred${hundredsNeed > 1 ? 's' : ''} (${hundredsNeed * 100})`);
+      }
+      parts.push(`${tensNeed} Ten${tensNeed === 1 ? '' : 's'} (${tensNeed * 10})`);
+      parts.push(`${onesNeed} One${onesNeed === 1 ? '' : 's'} (${onesNeed})`);
+      return {
+        stageLabel: question.tierLabel,
+        autoShow: false,
+        formula: `${a} + ${b} = ${partial}, then ${partial} + ${c} = ${target} (${parts.join(' + ')})`,
+      };
+    }
+
+    if (question.kind === 'columns') {
+      return {
+        stageLabel: 'Two-Column Hint \u2022 Tens (\u00d710) + Ones (\u00d71)',
+        autoShow: false,
+        formula: `${target} = ${tensNeed} Ten${tensNeed === 1 ? '' : 's'} (${tensNeed * 10}) + ${onesNeed} One${onesNeed === 1 ? '' : 's'} (${onesNeed})`,
+      };
+    }
+
+    if (question.kind === 'threeNumAdd') {
+      if (currentValue === 0) {
+        showFeedback(
+          'hint',
+          `Start adding! Click "Load ${question.terms[0]}" or slide beads up to add ${question.display}.`
+        );
+      } else if (expectedHundreds > 0 && counts.hundreds !== expectedHundreds) {
+        showFeedback(
+          'hint',
+          `Shift into Hundreds! ${question.display} reaches ${target} (${expectedHundreds} Hundred${expectedHundreds > 1 ? 's' : ''}, ${expectedTens} Tens, ${expectedOnes} Ones).`
+        );
+      } else if (counts.tens !== expectedTens) {
+        showFeedback(
+          'hint',
+          `Check Tens: you set ${currentValue}, but ${question.display} has ${expectedTens} Tens (${expectedTens * 10}) and ${expectedOnes} Ones.`
+        );
+      } else {
+        showFeedback(
+          'hint',
+          `Almost there! Adjust the Ones column to ${expectedOnes} to reach ${target}.`
+        );
+      }
+      return;
+    }
+
+    if (question.kind === 'stormMix') {
+      const first = question.terms[0];
+      if (question.opKind === 'combo') {
+        const mid =
+          question.ops[0] === '+'
+            ? question.terms[0] + question.terms[1]
+            : question.terms[0] - question.terms[1];
+        const sym1 = question.ops[0] === '+' ? '+' : '\u2212';
+        const sym2 = question.ops[1] === '+' ? '+' : '\u2212';
+        return {
+          stageLabel: 'Storm Hint \u2022 Step-by-Step Add & Subtract',
+          autoShow: false,
+          formula: `${first} ${sym1} ${question.terms[1]} = ${mid}, then ${mid} ${sym2} ${question.terms[2]} = ${target} (${tensNeed}T ${onesNeed}O)`,
+        };
+      }
+      return {
+        stageLabel: 'Storm Hint \u2022 Check Tens & Ones',
+        autoShow: false,
+        formula: `${question.display} = ${target} (${tensNeed} Tens + ${onesNeed} Ones)`,
+      };
+    }
+
+    if (question.kind === 'twoDigitSub') {
+      const [a, b] = question.terms;
+      const aT = Math.floor(a / 10);
+      const aO = a % 10;
+      const bT = Math.floor(b / 10);
+      const bO = b % 10;
+      return {
+        stageLabel: question.needsBorrow
+          ? 'Borrowing Hint \u2022 Trade 1 Ten for 10 Ones'
+          : 'Column Hint \u2022 Subtract Ones, Then Tens',
+        autoShow: false,
+        formula: question.needsBorrow
+          ? `${a} (${aT - 1}T ${aO + 10}O) \u2212 ${b} (${bT}T ${bO}O) = ${tensNeed} Tens (${tensNeed * 10}) + ${onesNeed} Ones (${onesNeed}) = ${target}`
+          : `${aT}\u2212${bT} Tens + ${aO}\u2212${bO} Ones = ${tensNeed} Tens (${tensNeed * 10}) + ${onesNeed} Ones (${onesNeed}) = ${target}`,
+      };
+    }
+
+    if (question.kind === 'subtraction') {
+      const [a, b] = question.terms;
+      return {
+        stageLabel: `${question.stageLabel} \u2022 Take Away ${b}`,
+        autoShow: false,
+        formula: `${a} \u2212 ${b} = ${target} (${tensNeed} Ten${tensNeed === 1 ? '' : 's'} + ${onesNeed} One${onesNeed === 1 ? '' : 's'})`,
+      };
+    }
+
+    if (question.kind === 'twoDigitAdd' || question.kind === 'columnAccuracy') {
+      const [a, b] = question.terms;
+      const aT = Math.floor(a / 10);
+      const aO = a % 10;
+      const bT = Math.floor(b / 10);
+      const bO = b % 10;
+      return {
+        stageLabel: question.hasCarry
+          ? 'Regrouping Hint \u2022 Carry 10 Ones into 1 Ten'
+          : 'Column Hint \u2022 Add Tens + Add Ones',
+        autoShow: false,
+        formula: `${aT + bT} Tens + ${aO + bO} Ones = ${tensNeed} Tens (${tensNeed * 10}) + ${onesNeed} Ones (${onesNeed}) = ${target}`,
+      };
+    }
+
+    if (question.kind === 'addition') {
+      const expr = question.terms.join(' + ');
+      const placeFormula =
+        tensNeed > 0
+          ? `${expr} = ${target} (${tensNeed} Ten + ${onesNeed} One${onesNeed === 1 ? '' : 's'})`
+          : `${expr} = ${target} (${onesNeed} One${onesNeed === 1 ? '' : 's'})`;
+      return {
+        stageLabel:
+          state.level === 'master'
+            ? 'Master Hint \u2022 Break Into Tens & Ones'
+            : tensNeed > 0
+              ? 'Addition Tip \u2022 Sum Bridges Into Tens'
+              : 'Addition Tip \u2022 Count Total on Ones Rod',
+        autoShow: false,
+        formula: placeFormula,
+      };
+    }
+
+    if (questionIndex === 0) {
+      return {
+        stageLabel: 'Step 1 \u2022 Warm-Up (Ones Rod)',
+        autoShow: true,
+        formula: `${target} = ${target} Ones`,
+      };
+    }
+    if (questionIndex === 1) {
+      return {
+        stageLabel: 'Step 2 \u2022 Ten Bridge (Trade 10 Ones for 1 Ten)',
+        autoShow: true,
+        formula: '10 = 1 Ten + 0 Ones',
+      };
+    }
+    if (questionIndex <= 3) {
+      return {
+        stageLabel: 'Step 3 \u2022 Building Teens (1 Ten + Ones)',
+        autoShow: true,
+        formula: `${target} = 1 Ten (10) + ${onesNeed} One${onesNeed === 1 ? '' : 's'}`,
+      };
+    }
+    if (target === 20) {
+      return {
+        stageLabel: 'Step 5 \u2022 Double Tens Capstone',
+        autoShow: false,
+        formula: '20 = 2 Tens (20) + 0 Ones',
+      };
+    }
+    return {
+      stageLabel: 'Step 4 \u2022 Independent Bead Navigation',
+      autoShow: false,
+      formula: `${target} = 1 Ten (10) + ${onesNeed} One${onesNeed === 1 ? '' : 's'}`,
+    };
+  }
+
+  function buildHintBeadGroup(count, type, label) {
+    const group = document.createElement('span');
+    group.className = 'hint-group';
+
+    for (let i = 0; i < count; i += 1) {
+      const dot = document.createElement('span');
+      dot.className = `mini-bead mini-bead--${type}`;
+      group.appendChild(dot);
+    }
+
+    const text = document.createElement('span');
+    text.textContent = label;
+    group.appendChild(text);
+    return group;
+  }
+
+  function updateLivePlaceValueReadout() {
+    if (!window.CompassAbacus.Abacus) return;
+    const counts = window.CompassAbacus.Abacus.getCounts();
+    const tensVal = counts.tens * 10;
+    const onesVal = counts.ones;
+    const total = tensVal + onesVal;
+
+    if (els.demoLiveTens) {
+      els.demoLiveTens.textContent = `${counts.tens} \u00d7 10 = ${tensVal}`;
+    }
+    if (els.demoLiveOnes) {
+      els.demoLiveOnes.textContent = `${counts.ones} \u00d7 1 = ${onesVal}`;
+    }
+    if (els.liveExpandedText) {
+      els.liveExpandedText.textContent = `${total} = ${counts.tens} Ten${counts.tens === 1 ? '' : 's'} (${tensVal}) + ${counts.ones} One${counts.ones === 1 ? '' : 's'} (${onesVal})`;
+    }
+  }
+
+  function renderColumnDemo() {
+    const demo = COLUMN_DEMOS[state.demoIndex] || COLUMN_DEMOS[0];
+    if (els.demoStepBadge) els.demoStepBadge.textContent = demo.title;
+    if (els.demoPromptText) els.demoPromptText.textContent = demo.prompt;
+
+    if (els.btnDemoPrev) els.btnDemoPrev.disabled = state.demoIndex === 0;
+    if (els.btnDemoNext) els.btnDemoNext.disabled = state.demoIndex >= COLUMN_DEMOS.length - 1;
+
+    if (els.demoExampleButtons) {
+      els.demoExampleButtons.innerHTML = '';
+      demo.examples.forEach((example) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'preset-btn';
+        btn.textContent = example.label;
+        btn.addEventListener('click', () => {
+          window.CompassAbacus.Audio.playChime(659.25, 0.14);
+          window.CompassAbacus.Abacus.setValue(example.value);
+        });
+        els.demoExampleButtons.appendChild(btn);
+      });
+    }
+  }
+
+  function renderColumnLessonUI() {
+    const isColumnLevel =
+      state.mode === 'challenge' && state.level === 'columns' && !state.completed;
+
+    if (!els.columnLessonBox) return;
+    els.columnLessonBox.hidden = !isColumnLevel;
+    if (!isColumnLevel) return;
+
+    const isDemo = state.columnActivity === 'demo';
+    if (els.btnColDemoTab) {
+      els.btnColDemoTab.classList.toggle('is-active', isDemo);
+      els.btnColDemoTab.setAttribute('aria-selected', String(isDemo));
+    }
+    if (els.btnColPracticeTab) {
+      els.btnColPracticeTab.classList.toggle('is-active', !isDemo);
+      els.btnColPracticeTab.setAttribute('aria-selected', String(!isDemo));
+    }
+    if (els.colDemoDeck) {
+      els.colDemoDeck.hidden = !isDemo;
+    }
+
+    if (isDemo) {
+      renderColumnDemo();
+    }
+    updateLivePlaceValueReadout();
+  }
+
+  function renderVisualHint() {
+    const cfg = LEVEL_CONFIGS[state.level];
+    const isDemo = state.level === 'columns' && state.columnActivity === 'demo';
+    if (!cfg.usesVisualHints || state.mode !== 'challenge' || state.completed || isDemo) {
+      if (els.visualHintBox) els.visualHintBox.hidden = true;
+      clearRodGoalPills();
+      return;
+    }
+
+    const question = state.questions[state.currentIndex];
+    const target = question.target;
+    const hundredsNeed = Math.floor(target / 100);
+    const tensNeed = Math.floor((target % 100) / 10);
+    const onesNeed = target % 10;
+    const concept = getConceptStageInfo(state.currentIndex, question);
+
+    els.visualHintBox.hidden = false;
+    els.conceptStageBadge.textContent = concept.stageLabel;
+
+    els.btnToggleHint.hidden = concept.autoShow;
+    els.btnToggleHint.textContent = state.hintExpanded ? 'Hide Visual Hint' : 'Show Visual Hint';
+    els.visualHintBody.hidden = !state.hintExpanded;
+
+    if (state.hintExpanded) {
+      els.visualHintText.textContent = `Visual Guide: ${concept.formula}`;
+      els.visualBeadDiagram.innerHTML = '';
+
+      if (hundredsNeed > 0) {
+        els.visualBeadDiagram.appendChild(
+          buildHintBeadGroup(
+            hundredsNeed,
+            'hundreds',
+            `${hundredsNeed} Hundred${hundredsNeed > 1 ? 's' : ''}`
+          )
+        );
+      }
+      if (hundredsNeed > 0 && (tensNeed > 0 || onesNeed > 0)) {
+        const plusH = document.createElement('span');
+        plusH.className = 'hint-plus';
+        plusH.textContent = '+';
+        els.visualBeadDiagram.appendChild(plusH);
+      }
+      if (tensNeed > 0) {
+        els.visualBeadDiagram.appendChild(
+          buildHintBeadGroup(tensNeed, 'tens', `${tensNeed} Ten${tensNeed > 1 ? 's' : ''}`)
+        );
+      }
+      if (tensNeed > 0 && onesNeed > 0) {
+        const plus = document.createElement('span');
+        plus.className = 'hint-plus';
+        plus.textContent = '+';
+        els.visualBeadDiagram.appendChild(plus);
+      }
+      if (onesNeed > 0 || (hundredsNeed === 0 && tensNeed === 0)) {
+        els.visualBeadDiagram.appendChild(
+          buildHintBeadGroup(onesNeed, 'ones', `${onesNeed} One${onesNeed === 1 ? '' : 's'}`)
+        );
+      }
+
+      if (els.goalPillHundreds) {
+        els.goalPillHundreds.textContent = `Goal: ${hundredsNeed}`;
+        els.goalPillHundreds.hidden = hundredsNeed === 0;
+      }
+      if (els.goalPillTens) {
+        els.goalPillTens.textContent = `Goal: ${tensNeed}`;
+        els.goalPillTens.hidden = false;
+      }
+      if (els.goalPillOnes) {
+        els.goalPillOnes.textContent = `Goal: ${onesNeed}`;
+        els.goalPillOnes.hidden = false;
+      }
+    } else {
+      clearRodGoalPills();
+    }
+  }
+
+  function updateModeTabsUI() {
+    const isChallenge = state.mode === 'challenge';
+    const tabMap = [
+      [els.tabLevel1Mode, isChallenge && state.level === '1'],
+      [els.tabLevel2Mode, isChallenge && state.level === '2'],
+      [els.tabAdditionMode, isChallenge && state.level === 'addition'],
+      [els.tabMasterMode, isChallenge && state.level === 'master'],
+      [els.tabColumnsMode, isChallenge && state.level === 'columns'],
+      [els.tabTwoDigitAddMode, isChallenge && state.level === 'twoDigitAdd'],
+      [els.tabColAccuracyMode, isChallenge && state.level === 'columnAccuracy'],
+      [els.tabSubBasicsMode, isChallenge && state.level === 'subtractionBasics'],
+      [els.tabSubChallengeMode, isChallenge && state.level === 'subtractionChallenge'],
+      [els.tabDeclinationStormMode, isChallenge && state.level === 'declinationStorm'],
+      [els.tabThreeNumberAddMode, isChallenge && state.level === 'threeNumberAdd'],
+      [els.tabExploreMode, !isChallenge],
+    ];
+
+    tabMap.forEach(([tabEl, isActive]) => {
+      if (!tabEl) return;
+      tabEl.classList.toggle('is-active', isActive);
+      tabEl.setAttribute('aria-selected', String(isActive));
+    });
+
+    if (els.voyageBadge) {
+      els.voyageBadge.textContent = isChallenge
+        ? LEVEL_CONFIGS[state.level].badge
+        : 'Azimuth Sandbox \u2022 Free Explore';
+    }
+  }
+
+  function setMode(mode) {
+    state.mode = mode;
+    const isChallenge = mode === 'challenge';
+    const isTwoCol = isChallenge && Boolean(LEVEL_CONFIGS[state.level].twoColumn);
+    const isStorm = isChallenge && Boolean(LEVEL_CONFIGS[state.level].stormTheme);
+    const isDeclination = isChallenge && Boolean(LEVEL_CONFIGS[state.level].declinationStorm);
+    window.CompassAbacus.Abacus.setColumnMode(isTwoCol ? 2 : 3);
+    if (els.voyagePanel) {
+      els.voyagePanel.classList.toggle('is-storm-mode', isStorm);
+    }
+    syncDeclinationEnvironment(isDeclination && !state.completed);
+    updateModeTabsUI();
+
+    if (isChallenge) {
+      els.exploreIntro.hidden = true;
+      els.explorePresets.hidden = true;
+
+      if (state.completed) {
+        els.challengeHud.hidden = true;
+        els.workbenchContainer.hidden = true;
+        els.completionView.hidden = false;
+      } else {
+        const isColumnDemo = state.level === 'columns' && state.columnActivity === 'demo';
+        els.challengeHud.hidden = false;
+        els.workbenchContainer.hidden = false;
+        els.completionView.hidden = true;
+        els.btnCheckAnswer.hidden = isColumnDemo || state.currentSolved;
+        els.btnNextQuestion.hidden = isColumnDemo || !state.currentSolved;
+      }
+    } else {
+      els.completionView.hidden = true;
+      els.challengeHud.hidden = true;
+      els.exploreIntro.hidden = false;
+      els.workbenchContainer.hidden = false;
+      els.explorePresets.hidden = false;
+      els.btnCheckAnswer.hidden = true;
+      els.btnNextQuestion.hidden = true;
+    }
+
+    renderColumnLessonUI();
+    renderTwoDigitHelper();
+    renderColumnAccuracyBar();
+    renderSubtractionHelper();
+    renderPressureGaugeUI();
+    renderThreeNumLiveBar();
+    renderVisualHint();
+  }
+
+  function stopPressureDrift() {}
+  function syncDeclinationEnvironment() {}
+  function renderPressureGaugeUI() {}
+
+  function renderSubtractionHelper() {}
+  function renderSubChallengeGuideSteps() {}
+
+  function renderColumnAccuracyBar() {}
+
+  function renderTwoDigitHelper() {}
+
+  function renderThreeNumLiveBar() {}
+
+  function renderCurrentQuestion() {
+    const cfg = LEVEL_CONFIGS[state.level];
+    const question = state.questions[state.currentIndex];
+    const qNumber = state.currentIndex + 1;
+    const isColumnDemo = state.level === 'columns' && state.columnActivity === 'demo';
+
+    if (els.challengeKicker) els.challengeKicker.textContent = cfg.kicker;
+    if (els.voyageHeading) els.voyageHeading.textContent = cfg.title;
+    if (els.challengeInstruction) els.challengeInstruction.innerHTML = cfg.instructionHtml;
+
+    if (els.targetNumberDisplay) {
+      els.targetNumberDisplay.textContent = isColumnDemo ? 'Demo' : question.display;
+      els.targetNumberDisplay.classList.toggle(
+        'target-number--equation',
+        !isColumnDemo &&
+          (question.kind === 'addition' ||
+            question.kind === 'columns' ||
+            question.kind === 'twoDigitAdd' ||
+            question.kind === 'columnAccuracy' ||
+            question.kind === 'subtraction' ||
+            question.kind === 'twoDigitSub' ||
+            question.kind === 'stormMix' ||
+            question.kind === 'threeNumAdd')
+      );
+    }
+    if (els.targetWordDisplay) {
+      els.targetWordDisplay.textContent = isColumnDemo
+        ? 'Try Moving Beads'
+        : question.subtext;
+    }
+    if (els.questionCounter) {
+      els.questionCounter.textContent = isColumnDemo
+        ? `Demo ${state.demoIndex + 1} / ${COLUMN_DEMOS.length}`
+        : `${qNumber} / ${TOTAL_QUESTIONS}`;
+    }
+    if (els.challengeProgressFill) {
+      const ratio = isColumnDemo
+        ? (state.demoIndex + 1) / COLUMN_DEMOS.length
+        : qNumber / TOTAL_QUESTIONS;
+      els.challengeProgressFill.style.width = `${ratio * 100}%`;
+    }
+    if (els.challengeScore) {
+      els.challengeScore.textContent = String(state.score);
+    }
+
+    if (cfg.usesVisualHints && !isColumnDemo) {
+      const concept = getConceptStageInfo(state.currentIndex, question);
+      state.hintExpanded = concept.autoShow;
+    } else {
+      state.hintExpanded = false;
+    }
+
+    els.btnCheckAnswer.hidden = isColumnDemo;
+    els.btnCheckAnswer.textContent =
+      state.level === 'columnAccuracy' ? 'Submit Answer' : 'Check Bearing';
+    els.btnNextQuestion.hidden = true;
+    els.btnNextQuestion.textContent =
+      qNumber === TOTAL_QUESTIONS ? 'Finish Voyage \u2192' : 'Next Question \u2192';
+
+    if (els.targetCard) {
+      els.targetCard.classList.remove('is-entering');
+      void els.targetCard.offsetWidth;
+      els.targetCard.classList.add('is-entering');
+    }
+
+    hideFeedback();
+    renderColumnLessonUI();
+    renderTwoDigitHelper();
+    renderColumnAccuracyBar();
+    renderSubtractionHelper();
+    renderPressureGaugeUI();
+    renderThreeNumLiveBar();
+    renderVisualHint();
+  }
+
+  function getInitialValueForCurrentQuestion() {
+    if (state.level === 'columns') {
+      return state.columnActivity === 'demo' ? COLUMN_DEMOS[state.demoIndex].defaultValue : 0;
+    }
+    if (
+      (state.level === 'subtractionBasics' || state.level === 'subtractionChallenge') &&
+      state.questions[state.currentIndex]
+    ) {
+      return state.questions[state.currentIndex].terms[0];
+    }
+    return 0;
+  }
+
+  function startNewSession(level = state.level) {
+    const targetLevel = normalizeLevelKey(level);
+    state.level = targetLevel;
+    state.columnActivity = targetLevel === 'columns' ? 'demo' : 'practice';
+    state.demoIndex = 0;
+    state.subGuideStep = 1;
+    state.pressure = 85;
+    state.questions = LEVEL_CONFIGS[targetLevel].buildQuestions();
+    state.currentIndex = 0;
+    state.score = 0;
+    state.firstTryCount = 0;
+    state.totalMistakes = 0;
+    state.attemptsOnCurrent = 0;
+    state.currentSolved = false;
+    state.hintExpanded = false;
+    state.results = [];
+    state.completed = false;
+
+    window.CompassAbacus.Abacus.setValue(getInitialValueForCurrentQuestion(), {
+      silent: true,
+    });
+    setMode('challenge');
+    renderCurrentQuestion();
+  }
+
+  function checkCurrentAnswer() {
+    if (state.mode !== 'challenge' || state.currentSolved || state.completed) return;
+
+    const { Abacus, Audio } = window.CompassAbacus;
+    const question = state.questions[state.currentIndex];
+    const target = question.target;
+    const currentValue = Abacus.getValue();
+    const counts = Abacus.getCounts();
+
+    const expectedHundreds = Math.floor(target / 100);
+    const expectedTens = Math.floor((target % 100) / 10);
+    const expectedOnes = target % 10;
+
+    if (question.kind === 'columnAccuracy') {
+      if (counts.tens === 0 || counts.ones === 0) {
+        Audio.playHint();
+        showFeedback(
+          'hint',
+          'Position beads in BOTH the Tens and Ones columns before submitting your answer!'
+        );
+        renderColumnAccuracyBar();
+        return;
+      }
+    }
+
+    state.attemptsOnCurrent += 1;
+
+    if (currentValue === target) {
+      const isFirstTry = state.attemptsOnCurrent === 1;
+      let pointsEarned =
+        question.kind === 'columnAccuracy'
+          ? isFirstTry
+            ? 10
+            : state.attemptsOnCurrent === 2
+              ? 6
+              : 3
+          : isFirstTry
+            ? 10
+            : 5;
+
+      let stormBonus = 0;
+      if (question.kind === 'stormMix') {
+        if (state.pressure >= 60) {
+          stormBonus = 2;
+          pointsEarned += stormBonus;
+        }
+        state.pressure = Math.min(100, state.pressure + 15);
+        renderPressureGaugeUI();
+      }
+
+      state.score += pointsEarned;
+      if (isFirstTry) state.firstTryCount += 1;
+
+      state.currentSolved = true;
+      state.results.push({
+        target,
+        badgeLabel: question.badgeLabel,
+        firstTry: isFirstTry,
+      });
+
+      if (els.challengeScore) {
+        els.challengeScore.textContent = String(state.score);
+      }
+      if (els.scorePill) {
+        els.scorePill.classList.remove('is-popping');
+        void els.scorePill.offsetWidth;
+        els.scorePill.classList.add('is-popping');
+      }
+
+      if (question.kind === 'columnAccuracy') {
+        renderColumnAccuracyBar(counts);
+      }
+
+      Audio.playSuccess();
+      const praise = PRAISE_PHRASES[state.currentIndex % PRAISE_PHRASES.length];
+      const successMsg =
+        question.kind === 'addition' ||
+        question.kind === 'twoDigitAdd' ||
+        question.kind === 'columnAccuracy'
+          ? `${praise} ${question.display} = ${target} (${Math.floor(target / 10)} Tens + ${target % 10} Ones)! +${pointsEarned} pts`
+          : question.kind === 'stormMix'
+            ? `${praise} ${question.display} = ${target}! +${pointsEarned} pts${stormBonus ? ' (incl. +2 Pressure Bonus)' : ''} \u2022 Pressure ${state.pressure}%`
+            : question.kind === 'threeNumAdd'
+              ? `${praise} ${question.display} = ${target}! +${pointsEarned} pts`
+            : question.kind === 'subtraction' || question.kind === 'twoDigitSub'
+              ? `${praise} ${question.terms[0]} \u2212 ${question.terms[1]} = ${target} (${Math.floor(target / 10)} Tens + ${target % 10} Ones)! +${pointsEarned} pts`
+              : question.kind === 'columns'
+                ? `${praise} ${target} = ${Math.floor(target / 10)} Tens + ${target % 10} Ones! +${pointsEarned} pts`
+                : `${praise} You set ${target} (${NUMBER_WORDS[target]})! +${pointsEarned} pts`;
+      showFeedback('success', successMsg);
+
+      els.btnCheckAnswer.hidden = true;
+      els.btnNextQuestion.hidden = false;
+      els.btnNextQuestion.focus();
+      return;
+    }
+
+    Audio.playHint();
+
+    if (LEVEL_CONFIGS[state.level].usesVisualHints && !state.hintExpanded) {
+      state.hintExpanded = true;
+      renderVisualHint();
+    }
+
+    if (question.kind === 'columnAccuracy') {
+      state.totalMistakes += 1;
+      renderColumnAccuracyBar(counts);
+
+      const tensOk = counts.tens === expectedTens;
+      const onesOk = counts.ones === expectedOnes;
+      const [a, b] = question.terms;
+
+      if (!tensOk && !onesOk) {
+        showFeedback(
+          'hint',
+          `Mistake #${state.totalMistakes}: Both columns need adjustment for ${a} + ${b}. You placed ${counts.tens} Tens and ${counts.ones} Ones \u2014 aim for ${expectedTens} Tens (${expectedTens * 10}) and ${expectedOnes} Ones.`
+        );
+      } else if (!tensOk) {
+        showFeedback(
+          'hint',
+          `Mistake #${state.totalMistakes}: Ones column is accurate (${expectedOnes}), but Tens column has ${counts.tens} (${counts.tens * 10}) instead of ${expectedTens} (${expectedTens * 10})${question.hasCarry ? ' \u2014 remember to carry +1 Ten!' : '.'}`
+        );
+      } else {
+        showFeedback(
+          'hint',
+          `Mistake #${state.totalMistakes}: Tens column is accurate (${expectedTens * 10}), but Ones column has ${counts.ones} instead of ${expectedOnes}.`
+        );
+      }
+      return;
+    }
+
+    if (question.kind === 'columns') {
+      if (counts.tens !== expectedTens) {
+        showFeedback(
+          'hint',
+          `Check the Tens column! You have ${counts.tens} Tens (${counts.tens * 10}), but ${target} needs ${expectedTens} Tens (${expectedTens * 10}) and ${expectedOnes} Ones.`
+        );
+      } else {
+        showFeedback(
+          'hint',
+          `Tens column is right (${expectedTens} Tens = ${expectedTens * 10})! Now set the Ones column to ${expectedOnes}.`
+        );
+      }
+      return;
+    }
+
+    if (question.kind === 'twoDigitAdd' || question.kind === 'columnAccuracy') {
+      if (currentValue === 0) {
+        showFeedback(
+          'hint',
+          `Tip: Click "Load ${question.terms[0]} onto Abacus" or slide beads up to add ${question.display}.`
+        );
+      } else if (counts.tens !== expectedTens) {
+        showFeedback(
+          'hint',
+          `You set ${currentValue}. Check the Tens column: ${question.display} ends with ${expectedTens} Tens (${expectedTens * 10}) and ${expectedOnes} Ones.`
+        );
+      } else {
+        showFeedback(
+          'hint',
+          `Tens column is spot on (${expectedTens * 10})! Adjust the Ones column to ${expectedOnes} to get ${target}.`
+        );
+      }
+      return;
+    }
+
+    if (question.kind === 'threeNumAdd') {
+      if (currentValue === 0) {
+        showFeedback(
+          'hint',
+          `Start adding! Click "Load ${question.terms[0]}" or slide beads up to add ${question.display}.`
+        );
+      } else if (expectedHundreds > 0 && counts.hundreds !== expectedHundreds) {
+        showFeedback(
+          'hint',
+          `Shift into Hundreds! ${question.display} reaches ${target} (${expectedHundreds} Hundred${expectedHundreds > 1 ? 's' : ''}, ${expectedTens} Tens, ${expectedOnes} Ones).`
+        );
+      } else if (counts.tens !== expectedTens) {
+        showFeedback(
+          'hint',
+          `Check Tens: you set ${currentValue}, but ${question.display} has ${expectedTens} Tens (${expectedTens * 10}) and ${expectedOnes} Ones.`
+        );
+      } else {
+        showFeedback(
+          'hint',
+          `Almost there! Adjust the Ones column to ${expectedOnes} to reach ${target}.`
+        );
+      }
+      return;
+    }
+
+    if (question.kind === 'stormMix') {
+      state.pressure = Math.max(20, state.pressure - 8);
+      renderPressureGaugeUI();
+      if (currentValue === 0) {
+        showFeedback(
+          'hint',
+          `Tip: Click "Load ${question.terms[0]}" or slide beads up to solve ${question.display}.`
+        );
+      } else if (counts.tens !== expectedTens) {
+        showFeedback(
+          'hint',
+          `Check the Tens column: you set ${currentValue}, but ${question.display} equals ${expectedTens} Tens (${expectedTens * 10}) and ${expectedOnes} Ones.`
+        );
+      } else {
+        showFeedback(
+          'hint',
+          `Tens column matches (${expectedTens * 10})! Adjust the Ones column to ${expectedOnes} to reach ${target}.`
+        );
+      }
+      return;
+    }
+
+    if (question.kind === 'twoDigitSub') {
+      const [a, b] = question.terms;
+      if (currentValue === a) {
+        showFeedback(
+          'hint',
+          `You still have ${a} loaded! Subtract ${b} by sliding beads DOWN in the Ones and Tens columns.`
+        );
+      } else if (counts.tens !== expectedTens) {
+        showFeedback(
+          'hint',
+          `Check the Tens column: you have ${counts.tens} Tens (${counts.tens * 10}), but ${a} \u2212 ${b} leaves ${expectedTens} Tens (${expectedTens * 10}) and ${expectedOnes} Ones${question.needsBorrow ? ' (remember borrowing 1 Ten!)' : '.'}`
+        );
+      } else {
+        showFeedback(
+          'hint',
+          `Tens column is accurate (${expectedTens * 10})! Adjust the Ones column to ${expectedOnes} to get ${target}.`
+        );
+      }
+      return;
+    }
+
+    if (question.kind === 'subtraction') {
+      const [a, b] = question.terms;
+      if (currentValue === a) {
+        showFeedback(
+          'hint',
+          `You still have all ${a} beads active! Slide ${b} bead${b === 1 ? '' : 's'} DOWN to subtract.`
+        );
+      } else if (currentValue > target) {
+        const extra = currentValue - target;
+        showFeedback(
+          'hint',
+          `Almost! You have ${currentValue} left. Slide ${extra} more bead${extra === 1 ? '' : 's'} DOWN to find ${a} \u2212 ${b}.`
+        );
+      } else {
+        const short = target - currentValue;
+        showFeedback(
+          'hint',
+          `Too many beads removed (${currentValue} left)! Move ${short} bead${short === 1 ? '' : 's'} back UP, or click "Reset Start (${a})".`
+        );
+      }
+      return;
+    }
+
+    if (question.kind === 'addition') {
+      if (currentValue === 0) {
+        showFeedback(
+          'hint',
+          `Set sail! Slide beads up on the abacus to find ${question.display}.`
+        );
+      } else if (currentValue < target) {
+        const diff = target - currentValue;
+        showFeedback(
+          'hint',
+          `Great effort! ${question.display} is higher than ${currentValue} \u2014 try adding ${diff} more!`
+        );
+      } else {
+        const diff = currentValue - target;
+        showFeedback(
+          'hint',
+          `Close! ${question.display} is lower than ${currentValue} \u2014 slide ${diff} bead${diff === 1 ? '' : 's'} down.`
+        );
+      }
+      return;
+    }
+
+    if (expectedTens > 0 && counts.tens !== expectedTens) {
+      showFeedback(
+        'hint',
+        `You set ${currentValue}. Hint: ${target} needs ${expectedTens} Ten${expectedTens > 1 ? 's' : ''} bead${expectedTens > 1 ? 's' : ''} (${expectedTens * 10}) and ${expectedOnes} One${expectedOnes === 1 ? '' : 's'}!`
+      );
+    } else if (currentValue < target) {
+      const diff = target - currentValue;
+      showFeedback(
+        'hint',
+        `Too low! You set ${currentValue}. Move ${diff} more bead${diff === 1 ? '' : 's'} up to reach ${target}.`
+      );
+    } else {
+      const diff = currentValue - target;
+      showFeedback(
+        'hint',
+        `Too high! You set ${currentValue}. Slide ${diff} bead${diff === 1 ? '' : 's'} down to reach ${target}.`
+      );
+    }
+  }
+
+  function renderCompletionScreen() {
+    const cfg = LEVEL_CONFIGS[state.level];
+    state.completed = true;
+    els.challengeHud.hidden = true;
+    els.workbenchContainer.hidden = true;
+    els.completionView.hidden = false;
+    syncDeclinationEnvironment(false);
+    clearRodGoalPills();
+
+    if (els.completionBanner) els.completionBanner.textContent = cfg.completionBanner;
+    if (els.completionHeading) els.completionHeading.textContent = cfg.completionTitle;
+    if (els.masteryTitle) els.masteryTitle.textContent = cfg.masteryTitle;
+
+    const earnedStars = state.score >= 85 ? 3 : state.score >= 55 ? 2 : 1;
+    if (els.completionStars) {
+      const stars = els.completionStars.querySelectorAll('.star-icon');
+      stars.forEach((star, idx) => {
+        star.classList.toggle('is-earned', idx < earnedStars);
+      });
+    }
+
+    if (els.finalScoreValue) {
+      els.finalScoreValue.textContent =
+        state.level === 'declinationStorm'
+          ? `${state.score} pts`
+          : `${state.score} / 100`;
+    }
+    if (els.finalAccuracyValue) {
+      els.finalAccuracyValue.textContent = `${state.firstTryCount} / ${TOTAL_QUESTIONS}`;
+    }
+    if (els.completionSummary) {
+      if (state.level === 'threeNumberAdd') {
+        els.completionSummary.textContent =
+          earnedStars === 3
+            ? 'Declination Shift Mastered! You calculated all 10 three-number addition totals up to the Hundreds column.'
+            : 'Well navigated! Keep practicing three-number addition across all 3 columns to earn 3 stars.';
+      } else if (state.level === 'declinationStorm') {
+        els.completionSummary.textContent =
+          state.pressure >= 60
+            ? `Storm Conquered! You solved all 10 mixed operations while holding pressure steady at ${state.pressure}%.`
+            : `Declination Storm Cleared! You finished all 10 mixed add & subtract challenges with ${state.pressure}% pressure.`;
+      } else if (state.level === 'subtractionChallenge') {
+        els.completionSummary.textContent =
+          earnedStars === 3
+            ? 'Two-Digit Subtraction Master! You conquered all 10 column subtraction challenges.'
+            : 'Well weathered! Keep practicing two-digit subtraction on the columns to earn all 3 stars.';
+      } else if (state.level === 'subtractionBasics') {
+        els.completionSummary.textContent =
+          earnedStars === 3
+            ? 'Storm Weathered! You mastered all 10 gradually harder subtraction challenges on the abacus.'
+            : 'Well steered through the storm! Practice subtraction beads again to earn all 3 stars.';
+      } else if (state.level === 'columnAccuracy') {
+        els.completionSummary.textContent =
+          state.totalMistakes === 0
+            ? 'Flawless Column Accuracy! Zero mistakes across all 10 two-digit column challenges.'
+            : `Column Accuracy complete! You finished all 10 challenges with ${state.totalMistakes} total mistake${state.totalMistakes === 1 ? '' : 's'}.`;
+      } else if (state.level === 'twoDigitAdd') {
+        els.completionSummary.textContent =
+          earnedStars === 3
+            ? 'Two-Digit Addition Master! You calculated all 10 two-digit sums using the Ones and Tens columns.'
+            : 'Well sailed! Keep practicing two-digit column addition to earn all 3 compass stars.';
+      } else if (state.level === 'columns') {
+        els.completionSummary.textContent =
+          earnedStars === 3
+            ? 'Column Navigator! You mastered Tens and Ones place values across the two-column abacus.'
+            : 'Well sailed! Keep practicing Tens and Ones columns to earn all 3 compass stars.';
+      } else if (state.level === 'master') {
+        els.completionSummary.textContent =
+          earnedStars === 3
+            ? 'Addition Master! You conquered all 10 harder sums up to 20 on the compass abacus.'
+            : 'Well sailed! Keep practicing sums up to 20 to earn all 3 Addition Master stars.';
+      } else if (state.level === 'addition') {
+        els.completionSummary.textContent =
+          earnedStars === 3
+            ? 'Brilliant Navigator! You solved all 10 single-digit addition challenges on the abacus.'
+            : 'Great voyage! Keep practicing single-digit addition to earn all 3 compass stars.';
+      } else {
+        const rangeText = state.level === '2' ? '1 to 20' : '1 to 10';
+        els.completionSummary.textContent =
+          earnedStars === 3
+            ? `Master Navigator! You conquered all 10 unique challenges from ${rangeText}.`
+            : `Great voyage! Keep practicing numbers ${rangeText} to earn all 3 compass stars.`;
+      }
+    }
+
+    if (els.masteryBadges) {
+      els.masteryBadges.innerHTML = '';
+      const displayResults =
+        state.level === 'addition' ||
+        state.level === 'master' ||
+        state.level === 'columns' ||
+        state.level === 'twoDigitAdd' ||
+        state.level === 'columnAccuracy' ||
+        state.level === 'subtractionBasics' ||
+        state.level === 'subtractionChallenge' ||
+        state.level === 'declinationStorm' ||
+        state.level === 'threeNumberAdd'
+          ? state.results
+          : [...state.results].sort((a, b) => a.target - b.target);
+
+      displayResults.forEach(({ badgeLabel, firstTry }) => {
+        const badge = document.createElement('span');
+        badge.className = `mastery-badge${firstTry ? '' : ' is-retried'}`;
+        badge.textContent = badgeLabel;
+        badge.title = firstTry ? `${badgeLabel}: First try` : `${badgeLabel}: Solved with retry`;
+        els.masteryBadges.appendChild(badge);
+      });
+    }
+
+    if (els.btnNextLevel) {
+      const hasNext = Boolean(cfg.nextLevelKey);
+      els.btnNextLevel.hidden = !hasNext;
+      if (hasNext) {
+        els.btnNextLevel.textContent = cfg.nextLevelLabel;
+      }
+    }
+
+    window.CompassAbacus.Audio.playSuccess();
+    if (els.btnPlayAgain) els.btnPlayAgain.focus();
+  }
+
+  function advanceQuestion() {
+    if (!state.currentSolved) return;
+
+    if (state.currentIndex + 1 >= TOTAL_QUESTIONS) {
+      renderCompletionScreen();
+      return;
+    }
+
+    state.currentIndex += 1;
+    state.attemptsOnCurrent = 0;
+    state.currentSolved = false;
+    state.subGuideStep = 1;
+    window.CompassAbacus.Abacus.setValue(getInitialValueForCurrentQuestion(), {
+      silent: true,
+    });
+    renderCurrentQuestion();
+  }
+
+  function bindEvents() {
+    const { Audio, Abacus } = window.CompassAbacus;
+
+    const switchLevelTab = (levelKey, freq) => {
+      Audio.playChime(freq, 0.1);
+      if (state.level !== levelKey) {
+        startNewSession(levelKey);
+      } else {
+        setMode('challenge');
+      }
+    };
+
+    if (els.tabLevel1Mode) {
+      els.tabLevel1Mode.addEventListener('click', () => switchLevelTab('1', 587.33));
+    }
+    if (els.tabLevel2Mode) {
+      els.tabLevel2Mode.addEventListener('click', () => switchLevelTab('2', 659.25));
+    }
+    if (els.tabAdditionMode) {
+      els.tabAdditionMode.addEventListener('click', () => switchLevelTab('addition', 698.46));
+    }
+    if (els.tabMasterMode) {
+      els.tabMasterMode.addEventListener('click', () => switchLevelTab('master', 739.99));
+    }
+    if (els.tabColumnsMode) {
+      els.tabColumnsMode.addEventListener('click', () => switchLevelTab('columns', 783.99));
+    }
+    if (els.tabTwoDigitAddMode) {
+      els.tabTwoDigitAddMode.addEventListener('click', () => switchLevelTab('twoDigitAdd', 830.61));
+    }
+    if (els.tabColAccuracyMode) {
+      els.tabColAccuracyMode.addEventListener('click', () => switchLevelTab('columnAccuracy', 880));
+    }
+    if (els.tabSubBasicsMode) {
+      els.tabSubBasicsMode.addEventListener('click', () => switchLevelTab('subtractionBasics', 523.25));
+    }
+    if (els.tabSubChallengeMode) {
+      els.tabSubChallengeMode.addEventListener('click', () => switchLevelTab('subtractionChallenge', 587.33));
+    }
+    if (els.tabDeclinationStormMode) {
+      els.tabDeclinationStormMode.addEventListener('click', () => switchLevelTab('declinationStorm', 659.25));
+    }
+    if (els.tabThreeNumberAddMode) {
+      els.tabThreeNumberAddMode.addEventListener('click', () => switchLevelTab('threeNumberAdd', 698.46));
+    }
+
+    if (els.btnThreeNumLoadFirst) {
+      els.btnThreeNumLoadFirst.addEventListener('click', () => {
+        if (state.level !== 'threeNumberAdd' || state.currentSolved || state.completed) return;
+        const firstVal = state.questions[state.currentIndex].terms[0];
+        Audio.playChime(587.33, 0.12);
+        Abacus.setValue(firstVal);
+      });
+    }
+
+    if (els.btnStormLoadStart) {
+      els.btnStormLoadStart.addEventListener('click', () => {
+        if (state.level !== 'declinationStorm' || state.currentSolved || state.completed) return;
+        const startVal = state.questions[state.currentIndex].terms[0];
+        Audio.playChime(587.33, 0.12);
+        Abacus.setValue(startVal);
+      });
+    }
+
+    if (els.btnReloadMinuend) {
+      els.btnReloadMinuend.addEventListener('click', () => {
+        if (
+          (state.level !== 'subtractionBasics' && state.level !== 'subtractionChallenge') ||
+          state.currentSolved ||
+          state.completed
+        ) {
+          return;
+        }
+        const startVal = state.questions[state.currentIndex].terms[0];
+        Audio.playChime(523.25, 0.12);
+        Abacus.setValue(startVal);
+      });
+    }
+
+    [
+      [els.btnSubStep1, 1],
+      [els.btnSubStep2, 2],
+      [els.btnSubStep3, 3],
+    ].forEach(([btn, stepNum]) => {
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        state.subGuideStep = stepNum;
+        Audio.playChime(523.25 + stepNum * 45, 0.08);
+        renderSubChallengeGuideSteps();
+      });
+    });
+
+    if (els.btnLoadFirstAddend) {
+      els.btnLoadFirstAddend.addEventListener('click', () => {
+        if (state.level !== 'twoDigitAdd' || state.currentSolved || state.completed) return;
+        const firstVal = state.questions[state.currentIndex].terms[0];
+        Audio.playChime(587.33, 0.12);
+        Abacus.setValue(firstVal);
+      });
+    }
+
+    const switchColumnActivity = (activity) => {
+      if (state.level !== 'columns') return;
+      state.columnActivity = activity;
+      if (activity === 'practice') {
+        state.currentIndex = 0;
+        state.score = 0;
+        state.firstTryCount = 0;
+        state.attemptsOnCurrent = 0;
+        state.currentSolved = false;
+        state.results = [];
+        state.completed = false;
+        Abacus.setValue(0, { silent: true });
+      } else {
+        Abacus.setValue(COLUMN_DEMOS[state.demoIndex].defaultValue, { silent: true });
+      }
+      setMode('challenge');
+      renderCurrentQuestion();
+    };
+
+    if (els.btnColDemoTab) {
+      els.btnColDemoTab.addEventListener('click', () => {
+        Audio.playChime(523.25, 0.1);
+        switchColumnActivity('demo');
+      });
+    }
+    if (els.btnColPracticeTab) {
+      els.btnColPracticeTab.addEventListener('click', () => {
+        Audio.playChime(659.25, 0.12);
+        switchColumnActivity('practice');
+      });
+    }
+    if (els.btnStartColPractice) {
+      els.btnStartColPractice.addEventListener('click', () => {
+        Audio.playChime(698.46, 0.14);
+        switchColumnActivity('practice');
+      });
+    }
+    if (els.btnDemoPrev) {
+      els.btnDemoPrev.addEventListener('click', () => {
+        if (state.demoIndex > 0) {
+          state.demoIndex -= 1;
+          Audio.playChime(523.25, 0.1);
+          Abacus.setValue(COLUMN_DEMOS[state.demoIndex].defaultValue, { silent: true });
+          renderCurrentQuestion();
+        }
+      });
+    }
+    if (els.btnDemoNext) {
+      els.btnDemoNext.addEventListener('click', () => {
+        if (state.demoIndex < COLUMN_DEMOS.length - 1) {
+          state.demoIndex += 1;
+          Audio.playChime(587.33, 0.1);
+          Abacus.setValue(COLUMN_DEMOS[state.demoIndex].defaultValue, { silent: true });
+          renderCurrentQuestion();
+        }
+      });
+    }
+
+    if (els.tabExploreMode) {
+      els.tabExploreMode.addEventListener('click', () => {
+        Audio.playChime(523.25, 0.1);
+        setMode('explore');
+      });
+    }
+
+    if (els.btnToggleHint) {
+      els.btnToggleHint.addEventListener('click', () => {
+        state.hintExpanded = !state.hintExpanded;
+        Audio.playChime(587.33, 0.08);
+        renderVisualHint();
+      });
+    }
+
+    if (els.btnCheckAnswer) {
+      els.btnCheckAnswer.addEventListener('click', checkCurrentAnswer);
+    }
+
+    if (els.btnNextQuestion) {
+      els.btnNextQuestion.addEventListener('click', () => {
+        Audio.playChime(659.25, 0.12);
+        advanceQuestion();
+      });
+    }
+
+    if (els.btnPlayAgain) {
+      els.btnPlayAgain.addEventListener('click', () => {
+        Audio.playChime(659.25, 0.15);
+        startNewSession(state.level);
+      });
+    }
+
+    if (els.btnNextLevel) {
+      els.btnNextLevel.addEventListener('click', () => {
+        const nextKey = LEVEL_CONFIGS[state.level].nextLevelKey;
+        if (nextKey) {
+          Audio.playChime(783.99, 0.15);
+          startNewSession(nextKey);
+        }
+      });
+    }
+
+    if (els.btnCompletionHome) {
+      els.btnCompletionHome.addEventListener('click', () => {
+        Audio.playChime(493.88, 0.12);
+        document.getElementById('btnBackHome').click();
+      });
+    }
+
+    Abacus.onChange(() => {
+      if (state.level === 'columns') {
+        updateLivePlaceValueReadout();
+      }
+      if (state.level === 'columnAccuracy' && !state.currentSolved && !state.completed) {
+        renderColumnAccuracyBar();
+      }
+      if (state.level === 'threeNumberAdd' && !state.currentSolved && !state.completed) {
+        renderThreeNumLiveBar();
+      }
+      if (state.mode === 'challenge' && !state.currentSolved && !state.completed) {
+        hideFeedback();
+      }
+    });
+  }
+
+  function init() {
+    cacheElements();
+    bindEvents();
+    startNewSession('1');
+  }
+
+  return {
+    init,
+    startNewSession,
+    pauseStormEffects: () => syncDeclinationEnvironment(false),
+    resumeStormEffects: () => {
+      const isDecl =
+        state.mode === 'challenge' &&
+        state.level === 'declinationStorm' &&
+        !state.completed;
+      syncDeclinationEnvironment(isDecl);
+    },
+    getState: () => ({ ...state }),
+  };
+})();
