@@ -325,6 +325,61 @@ window.CompassAbacus.Challenge = (function () {
     return picked;
   }
 
+  function buildColumnAccuracyQuestions() {
+    const noCarryPool = [];
+    const carryPool = [];
+
+    for (let a = 12; a <= 77; a += 1) {
+      for (let b = 12; b <= 77; b += 1) {
+        if (a > b) continue;
+        const sum = a + b;
+        if (sum > 99 || sum % 10 === 0) continue;
+
+        const aOnes = a % 10;
+        const bOnes = b % 10;
+        if (aOnes === 0 || bOnes === 0) continue;
+
+        const flip = Math.random() < 0.5;
+        const left = flip ? b : a;
+        const right = flip ? a : b;
+        const hasCarry = aOnes + bOnes >= 10;
+
+        const q = {
+          kind: 'columnAccuracy',
+          terms: [left, right],
+          target: sum,
+          display: `${left} + ${right}`,
+          subtext: 'Verify Both Columns',
+          hasCarry,
+          badgeLabel: `${left}+${right}=${sum}`,
+        };
+
+        if (hasCarry) carryPool.push(q);
+        else noCarryPool.push(q);
+      }
+    }
+
+    const picked = [];
+    const usedSums = new Set();
+
+    const pickDistinct = (pool, count) => {
+      let added = 0;
+      for (const item of shuffleArray(pool)) {
+        if (added >= count) break;
+        if (!usedSums.has(item.target)) {
+          usedSums.add(item.target);
+          picked.push(item);
+          added += 1;
+        }
+      }
+    };
+
+    pickDistinct(noCarryPool, 5);
+    pickDistinct(carryPool, 5);
+
+    return shuffleArray(picked);
+  }
+
   const LEVEL_CONFIGS = {
     '1': {
       badge: 'Level 1 \u2022 The First Voyage',
@@ -412,6 +467,21 @@ window.CompassAbacus.Challenge = (function () {
       usesVisualHints: true,
       twoColumn: true,
       buildQuestions: buildTwoDigitAdditionQuestions,
+    },
+    columnAccuracy: {
+      badge: 'Level 3 \u2022 Column Accuracy',
+      kicker: 'Phase 9 \u2022 Accurate Column Calculations',
+      title: 'Verify Ones & Tens Columns',
+      instructionHtml:
+        'Calculate each two-digit sum and position beads accurately in <strong>both the Tens and Ones columns</strong> before submitting!',
+      masteryTitle: 'Column Accuracy Log',
+      completionTitle: 'Column Accuracy Mastered',
+      completionBanner: 'Level 3 Phase 9 Complete!',
+      nextLevelKey: 'subtractionBasics',
+      nextLevelLabel: 'Next: Level 4 (Subtraction) \u2192',
+      usesVisualHints: true,
+      twoColumn: true,
+      buildQuestions: buildColumnAccuracyQuestions,
     },
   };
 
@@ -989,7 +1059,74 @@ window.CompassAbacus.Challenge = (function () {
   function renderSubtractionHelper() {}
   function renderSubChallengeGuideSteps() {}
 
-  function renderColumnAccuracyBar() {}
+  function setColumnPillStatus(pillEl, status, text) {
+    if (!pillEl) return;
+    pillEl.classList.remove('is-pending', 'is-accurate', 'is-error');
+    pillEl.classList.add(`is-${status}`);
+    pillEl.textContent = text;
+  }
+
+  function renderColumnAccuracyBar(evaluatedCounts = null) {
+    const isAccuracy =
+      state.mode === 'challenge' && state.level === 'columnAccuracy' && !state.completed;
+    if (!els.columnAccuracyBar) return;
+    els.columnAccuracyBar.hidden = !isAccuracy;
+    if (!isAccuracy) return;
+
+    if (els.accuracyMistakeCount) {
+      els.accuracyMistakeCount.textContent = String(state.totalMistakes);
+    }
+
+    if (!evaluatedCounts) {
+      const counts = window.CompassAbacus.Abacus
+        ? window.CompassAbacus.Abacus.getCounts()
+        : { tens: 0, ones: 0 };
+      setColumnPillStatus(
+        els.colStatusTens,
+        'pending',
+        counts.tens > 0 ? `Tens Column: ${counts.tens} Set` : 'Tens Column: Position Beads'
+      );
+      setColumnPillStatus(
+        els.colStatusOnes,
+        'pending',
+        counts.ones > 0 ? `Ones Column: ${counts.ones} Set` : 'Ones Column: Position Beads'
+      );
+      return;
+    }
+
+    const target = state.questions[state.currentIndex].target;
+    const expectedHundreds = Math.floor(target / 100);
+    const expectedTens = Math.floor((target % 100) / 10);
+    const expectedOnes = target % 10;
+
+    if (evaluatedCounts.tens === expectedTens) {
+      setColumnPillStatus(
+        els.colStatusTens,
+        'accurate',
+        `Tens Column: Accurate (${expectedTens}) \u2713`
+      );
+    } else {
+      setColumnPillStatus(
+        els.colStatusTens,
+        'error',
+        `Tens Column: ${evaluatedCounts.tens} (Check Tens)`
+      );
+    }
+
+    if (evaluatedCounts.ones === expectedOnes) {
+      setColumnPillStatus(
+        els.colStatusOnes,
+        'accurate',
+        `Ones Column: Accurate (${expectedOnes}) \u2713`
+      );
+    } else {
+      setColumnPillStatus(
+        els.colStatusOnes,
+        'error',
+        `Ones Column: ${evaluatedCounts.ones} (Check Ones)`
+      );
+    }
+  }
 
   function renderTwoDigitHelper() {
     const isTwoDigitAdd =

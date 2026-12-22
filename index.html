@@ -265,6 +265,10 @@
             <span class="choice-tag">Level 3 &bull; Ch. 8</span>
             <span class="choice-name">Two-Digit Addition</span>
           </button>
+          <button type="button" id="homeSelectColAccuracy" class="level-choice-btn" data-level="columnAccuracy" aria-checked="false" role="radio">
+            <span class="choice-tag">Level 3 &bull; Ch. 9</span>
+            <span class="choice-name">Column Accuracy (Tens &amp; Ones)</span>
+          </button>
         </div>
 
         <!-- Primary Home Menu Controls -->
@@ -344,6 +348,9 @@
             </button>
             <button type="button" id="tabTwoDigitAddMode" class="mode-tab" role="tab" aria-selected="false">
               Level 3: 2-Digit Add
+            </button>
+            <button type="button" id="tabColAccuracyMode" class="mode-tab" role="tab" aria-selected="false">
+              Level 3: Col Accuracy
             </button>
             <button type="button" id="tabExploreMode" class="mode-tab" role="tab" aria-selected="false">
               Free Explore
@@ -441,6 +448,22 @@
               <button type="button" id="btnLoadFirstAddend" class="hint-toggle-btn">
                 Load First Number
               </button>
+            </div>
+          </div>
+
+          <!-- Phase 9 Column Accuracy Status Bar -->
+          <div id="columnAccuracyBar" class="column-accuracy-bar" hidden>
+            <div class="col-status-group">
+              <span class="col-status-pill is-pending" id="colStatusTens">
+                Tens Column: Position Beads
+              </span>
+              <span class="col-status-pill is-pending" id="colStatusOnes">
+                Ones Column: Position Beads
+              </span>
+            </div>
+            <div class="col-mistakes-pill">
+              <span class="stat-label">Mistakes</span>
+              <strong id="accuracyMistakeCount">0</strong>
             </div>
           </div>
 
