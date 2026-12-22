@@ -170,6 +170,105 @@ window.CompassAbacus.Challenge = (function () {
     ];
   }
 
+  const COLUMN_DEMOS = [
+    {
+      title: 'Demo 1 of 4 \u2022 One Bead, Different Column',
+      prompt:
+        'Move 1 bead on the Ones rod vs. 1 bead on the Tens rod. Same 1 bead, 10\u00d7 bigger value in the Tens column!',
+      examples: [
+        { label: 'Show 1 (1 One)', value: 1 },
+        { label: 'Show 10 (1 Ten)', value: 10 },
+      ],
+      defaultValue: 10,
+    },
+    {
+      title: 'Demo 2 of 4 \u2022 Swapped Digits (24 vs 42)',
+      prompt:
+        'Order matters! Compare 24 (2 Tens + 4 Ones) with 42 (4 Tens + 2 Ones) on the two-column abacus.',
+      examples: [
+        { label: 'Show 24', value: 24 },
+        { label: 'Show 42', value: 42 },
+      ],
+      defaultValue: 24,
+    },
+    {
+      title: 'Demo 3 of 4 \u2022 Zero Holds the Ones Place',
+      prompt:
+        'When the Ones column has 0 beads, the Tens beads still count by tens! Compare 3 with 30.',
+      examples: [
+        { label: 'Show 3 (0 Tens)', value: 3 },
+        { label: 'Show 30 (0 Ones)', value: 30 },
+      ],
+      defaultValue: 30,
+    },
+    {
+      title: 'Demo 4 of 4 \u2022 Two-Column Limit (Up to 99)',
+      prompt:
+        'Slide beads on both columns yourself! Try 56 or fill all 9 beads on both rods to reach 99.',
+      examples: [
+        { label: 'Show 56', value: 56 },
+        { label: 'Show 99 (Max)', value: 99 },
+      ],
+      defaultValue: 56,
+    },
+  ];
+
+  function buildColumnPracticeQuestions() {
+    // Mix swapped digit pairs, zero-placeholder tens, and 2-digit place-value builds (10..99)
+    const swappedPairs = shuffleArray([
+      [14, 41],
+      [25, 52],
+      [36, 63],
+      [27, 72],
+    ]);
+    const zeroTens = shuffleArray([20, 40, 60, 70, 80, 90]).slice(0, 2);
+    const generalPool = shuffleArray([18, 29, 34, 47, 58, 65, 74, 83, 95]);
+
+    const rawTargets = [
+      swappedPairs[0][0],
+      swappedPairs[0][1],
+      zeroTens[0],
+      generalPool[0],
+      swappedPairs[1][0],
+      swappedPairs[1][1],
+      zeroTens[1],
+      generalPool[1],
+      generalPool[2],
+      generalPool[3],
+    ];
+
+    const uniqueTargets = [];
+    const seen = new Set();
+    for (const num of rawTargets) {
+      if (!seen.has(num)) {
+        seen.add(num);
+        uniqueTargets.push(num);
+      }
+    }
+    for (const fallback of generalPool) {
+      if (uniqueTargets.length >= TOTAL_QUESTIONS) break;
+      if (!seen.has(fallback)) {
+        seen.add(fallback);
+        uniqueTargets.push(fallback);
+      }
+    }
+
+    return uniqueTargets.map((n, idx) => {
+      const tens = Math.floor(n / 10);
+      const ones = n % 10;
+      const askByColumns = idx % 2 === 1;
+      return {
+        kind: 'columns',
+        target: n,
+        display: askByColumns ? `${tens}T + ${ones}O` : String(n),
+        subtext: askByColumns
+          ? `${tens} Tens & ${ones} Ones`
+          : `Build ${tens} Tens, ${ones} Ones`,
+        badgeLabel: `${n} (${tens}T ${ones}O)`,
+      };
+    });
+  }
+
   const LEVEL_CONFIGS = {
     '1': {
       badge: 'Level 1 \u2022 The First Voyage',
@@ -227,6 +326,21 @@ window.CompassAbacus.Challenge = (function () {
       usesVisualHints: true,
       twoColumn: false,
       buildQuestions: buildAdditionMasterQuestions,
+    },
+    columns: {
+      badge: 'Level 3 \u2022 The Column Challenge',
+      kicker: 'Phase 7 \u2022 Ones & Tens Place Values',
+      title: 'Two-Column Place Values',
+      instructionHtml:
+        'See how the <strong>Tens</strong> column (&times;10) and <strong>Ones</strong> column (&times;1) give each bead a different value on a two-column abacus.',
+      masteryTitle: 'Ones & Tens Column Log',
+      completionTitle: 'Ones & Tens Mastered',
+      completionBanner: 'Level 3 Phase 7 Complete!',
+      nextLevelKey: 'twoDigitAdd',
+      nextLevelLabel: 'Next: Two-Digit Addition \u2192',
+      usesVisualHints: true,
+      twoColumn: true,
+      buildQuestions: buildColumnPracticeQuestions,
     },
   };
 
