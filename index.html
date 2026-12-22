@@ -124,7 +124,176 @@
       </div>
     </header>
 
-    <main id="homeScreen" class="screen screen--active"></main>
+    <!-- HOME SCREEN -->
+    <main id="homeScreen" class="screen screen--active" aria-labelledby="gameTitle">
+      <section class="hero-card">
+        <!-- Compass Emblem with Abacus Accents -->
+        <div class="compass-stage" id="compassStage">
+          <div class="compass-halo" aria-hidden="true"></div>
+          <svg
+            id="compassGraphic"
+            class="compass-svg"
+            viewBox="0 0 260 260"
+            role="img"
+            aria-label="Golden nautical compass rose with abacus beads"
+          >
+            <defs>
+              <linearGradient id="brassRing" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f7da8b" />
+                <stop offset="45%" stop-color="#d49b3b" />
+                <stop offset="100%" stop-color="#8b5d19" />
+              </linearGradient>
+              <radialGradient id="dialFace" cx="50%" cy="45%" r="55%">
+                <stop offset="0%" stop-color="#13385c" />
+                <stop offset="75%" stop-color="#0b223b" />
+                <stop offset="100%" stop-color="#061426" />
+              </radialGradient>
+              <linearGradient id="needleNorth" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff7a59" />
+                <stop offset="100%" stop-color="#c93b2b" />
+              </linearGradient>
+              <linearGradient id="needleSouth" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f5ecd8" />
+                <stop offset="100%" stop-color="#9cb2c9" />
+              </linearGradient>
+            </defs>
+
+            <!-- Top Brass Hanging Loop -->
+            <circle cx="130" cy="18" r="10" fill="none" stroke="url(#brassRing)" stroke-width="4" />
+            <rect x="122" y="25" width="16" height="8" rx="3" fill="url(#brassRing)" />
+
+            <!-- Outer Brass Bezel -->
+            <circle cx="130" cy="136" r="104" fill="url(#brassRing)" />
+            <circle cx="130" cy="136" r="95" fill="#091a2e" />
+            <circle cx="130" cy="136" r="91" fill="url(#dialFace)" stroke="rgba(247, 218, 139, 0.35)" stroke-width="1.5" />
+
+            <!-- Degree Tick Marks -->
+            <g class="compass-ticks" transform="translate(130, 136)" stroke="rgba(247, 218, 139, 0.55)" stroke-linecap="round">
+              <line x1="0" y1="-87" x2="0" y2="-79" stroke-width="2.2" />
+              <line x1="0" y1="79" x2="0" y2="87" stroke-width="2.2" />
+              <line x1="-87" y1="0" x2="-79" y2="0" stroke-width="2.2" />
+              <line x1="79" y1="0" x2="87" y2="0" stroke-width="2.2" />
+              <g transform="rotate(45)">
+                <line x1="0" y1="-86" x2="0" y2="-80" stroke-width="1.5" />
+                <line x1="0" y1="80" x2="0" y2="86" stroke-width="1.5" />
+                <line x1="-86" y1="0" x2="-80" y2="0" stroke-width="1.5" />
+                <line x1="80" y1="0" x2="86" y2="0" stroke-width="1.5" />
+              </g>
+              <g transform="rotate(22.5)" opacity="0.55">
+                <line x1="0" y1="-85" x2="0" y2="-81" stroke-width="1" />
+                <line x1="0" y1="81" x2="0" y2="85" stroke-width="1" />
+                <line x1="-85" y1="0" x2="-81" y2="0" stroke-width="1" />
+                <line x1="81" y1="0" x2="85" y2="0" stroke-width="1" />
+              </g>
+              <g transform="rotate(67.5)" opacity="0.55">
+                <line x1="0" y1="-85" x2="0" y2="-81" stroke-width="1" />
+                <line x1="0" y1="81" x2="0" y2="85" stroke-width="1" />
+                <line x1="-85" y1="0" x2="-81" y2="0" stroke-width="1" />
+                <line x1="81" y1="0" x2="85" y2="0" stroke-width="1" />
+              </g>
+            </g>
+
+            <!-- Cardinal Letters -->
+            <g font-family="Cinzel, Georgia, serif" font-weight="700" font-size="14" text-anchor="middle" fill="#f7da8b">
+              <text x="130" y="69">N</text>
+              <text x="130" y="213">S</text>
+              <text x="200" y="141">E</text>
+              <text x="60" y="141">W</text>
+            </g>
+
+            <!-- Abacus Bead Ring Accent inside Dial -->
+            <g opacity="0.88">
+              <circle cx="130" cy="136" r="50" fill="none" stroke="rgba(166, 216, 245, 0.25)" stroke-width="1.5" />
+              <ellipse cx="98" cy="100" rx="6" ry="4.5" transform="rotate(-40 98 100)" fill="#38bdf8" stroke="#e0f2fe" stroke-width="0.8" />
+              <ellipse cx="162" cy="100" rx="6" ry="4.5" transform="rotate(40 162 100)" fill="#f4c566" stroke="#fef3c7" stroke-width="0.8" />
+              <ellipse cx="98" cy="172" rx="6" ry="4.5" transform="rotate(40 98 172)" fill="#f4c566" stroke="#fef3c7" stroke-width="0.8" />
+              <ellipse cx="162" cy="172" rx="6" ry="4.5" transform="rotate(-40 162 172)" fill="#2dd4bf" stroke="#ccfbf1" stroke-width="0.8" />
+            </g>
+
+            <!-- Rotating Compass Star & Needle -->
+            <g id="compassNeedleGroup" class="compass-needle-group" transform="translate(130, 136)">
+              <!-- Minor Star Points -->
+              <polygon points="0,-46 8,-8 46,0 8,8 0,46 -8,8 -46,0 -8,-8" fill="rgba(212, 162, 76, 0.28)" stroke="rgba(247, 218, 139, 0.45)" stroke-width="1" />
+              <!-- North Needle -->
+              <polygon points="0,-66 10,0 0,-10" fill="url(#needleNorth)" />
+              <polygon points="0,-66 -10,0 0,-10" fill="#e4573e" />
+              <!-- South Needle -->
+              <polygon points="0,66 10,0 0,10" fill="url(#needleSouth)" />
+              <polygon points="0,66 -10,0 0,10" fill="#cbd8e6" />
+              <!-- Center Brass Pin -->
+              <circle cx="0" cy="0" r="8" fill="url(#brassRing)" stroke="#fff4d2" stroke-width="1.2" />
+              <circle cx="0" cy="0" r="3" fill="#091a2e" />
+            </g>
+
+            <!-- Subtle Glass Reflection -->
+            <path d="M55,95 A88,88 0 0,1 205,95 A110,110 0 0,0 55,95 Z" fill="rgba(255, 255, 255, 0.08)" />
+          </svg>
+        </div>
+
+        <!-- Game Title & Level Subtitle -->
+        <div class="title-block">
+          <span class="level-banner" id="homeLevelBanner">Level 1 &bull; The First Voyage</span>
+          <h1 id="gameTitle" class="game-title">Compass Abacus</h1>
+          <p class="game-tagline">
+            Chart your course across calm waters by counting beads, reading bearings, and mastering place value.
+          </p>
+        </div>
+
+        <!-- Level Selector -->
+        <div class="home-level-selector" role="radiogroup" aria-label="Select Voyage Level">
+          <button type="button" id="homeSelectL1" class="level-choice-btn is-selected" data-level="1" aria-checked="true" role="radio">
+            <span class="choice-tag">Level 1</span>
+            <span class="choice-name">First Voyage (1&ndash;10)</span>
+          </button>
+        </div>
+
+        <!-- Primary Home Menu Controls -->
+        <nav class="menu-actions" aria-label="Main Menu">
+          <button type="button" id="btnPlayGame" class="btn btn--primary">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5.14v14l11-7-11-7z" />
+            </svg>
+            <span>Play Game</span>
+          </button>
+
+          <div class="menu-secondary-row">
+            <button type="button" id="btnInstructions" class="btn btn--secondary">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+              </svg>
+              <span>Instructions</span>
+            </button>
+
+            <button type="button" id="btnSettings" class="btn btn--secondary">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+              <span>Settings</span>
+            </button>
+          </div>
+        </nav>
+
+        <!-- Footer Readiness Indicators -->
+        <div class="ship-readiness" aria-label="Voyage Overview">
+          <div class="readiness-item">
+            <span class="readiness-label">Mode</span>
+            <span class="readiness-value" id="readinessDifficulty">Deckhand (Easy)</span>
+          </div>
+          <div class="readiness-divider" aria-hidden="true"></div>
+          <div class="readiness-item">
+            <span class="readiness-label">Stage</span>
+            <span class="readiness-value" id="readinessStage">Level 1 Ready</span>
+          </div>
+          <div class="readiness-divider" aria-hidden="true"></div>
+          <div class="readiness-item">
+            <span class="readiness-label">Audio</span>
+            <span class="readiness-value" id="readinessAudio">On</span>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
 </body>
 </html>

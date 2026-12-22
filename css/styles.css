@@ -215,3 +215,339 @@ button {
   height: 20px;
 }
 
+/* ==========================================================================
+   Screens & Home Hero Card
+   ========================================================================== */
+.screen {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 0 20px;
+}
+
+.hero-card {
+  position: relative;
+  width: min(100%, 560px);
+  padding: clamp(24px, 4vw, 40px) clamp(20px, 4.5vw, 42px);
+  border-radius: var(--radius-xl);
+  background: var(--bg-card);
+  border: 1px solid var(--border-brass);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(14px);
+  text-align: center;
+  animation: cardReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-card::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: calc(var(--radius-xl) - 6px);
+  border: 1px solid rgba(247, 218, 139, 0.14);
+  pointer-events: none;
+}
+
+@keyframes cardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ==========================================================================
+   Compass Emblem
+   ========================================================================== */
+.compass-stage {
+  position: relative;
+  width: clamp(148px, 28vw, 194px);
+  height: clamp(148px, 28vw, 194px);
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+}
+
+.compass-halo {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.25) 0%, rgba(212, 162, 76, 0.12) 55%, transparent 72%);
+  filter: blur(8px);
+  animation: haloPulse 4.5s ease-in-out infinite;
+}
+
+@keyframes haloPulse {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+.compass-svg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 12px 24px rgba(2, 8, 18, 0.65));
+  transition: transform 0.35s ease;
+}
+
+.compass-stage:hover .compass-svg {
+  transform: scale(1.03);
+}
+
+.compass-needle-group {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: 0 0;
+}
+
+/* ==========================================================================
+   Title & Typography
+   ========================================================================== */
+.title-block {
+  margin-bottom: 24px;
+}
+
+.level-banner {
+  display: inline-block;
+  padding: 5px 14px;
+  margin-bottom: 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(212, 162, 76, 0.14);
+  border: 1px solid rgba(247, 218, 139, 0.38);
+  color: var(--brass-light);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.game-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5.4vw, 2.85rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: 0.03em;
+  background: linear-gradient(180deg, #fff6dd 0%, #f5cf76 55%, #cf8f2e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.45));
+  margin-bottom: 10px;
+}
+
+.game-tagline {
+  max-width: 42ch;
+  margin: 0 auto;
+  font-size: clamp(0.92rem, 2.2vw, 1rem);
+  color: var(--text-muted);
+}
+
+/* Home Screen Level Selector */
+.home-level-selector {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.level-choice-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(11, 31, 56, 0.72);
+  border: 1px solid var(--border-soft);
+  text-align: left;
+  transition: transform 0.18s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.level-choice-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-brass);
+  background: rgba(18, 48, 82, 0.85);
+}
+
+.level-choice-btn.is-selected {
+  background: rgba(20, 56, 94, 0.92);
+  border-color: var(--brass-light);
+  box-shadow: 0 6px 16px rgba(212, 162, 76, 0.2), inset 0 1px 0 rgba(247, 218, 139, 0.22);
+}
+
+.choice-tag {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+.level-choice-btn.is-selected .choice-tag {
+  color: var(--brass-light);
+}
+
+.choice-name {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.level-choice-btn--featured {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, rgba(16, 48, 82, 0.86), rgba(13, 62, 74, 0.72));
+  border-color: rgba(45, 212, 191, 0.32);
+}
+
+.level-choice-btn--storm {
+  background: linear-gradient(135deg, rgba(30, 38, 74, 0.86), rgba(59, 32, 62, 0.52));
+  border-color: rgba(167, 139, 250, 0.38);
+}
+
+.level-choice-btn--storm .choice-tag {
+  color: #c4b5fd;
+}
+
+.level-choice-btn--shift {
+  background: linear-gradient(135deg, rgba(16, 48, 78, 0.88), rgba(14, 72, 68, 0.56));
+  border-color: rgba(45, 212, 191, 0.42);
+}
+
+.level-choice-btn--shift .choice-tag {
+  color: #5eead4;
+}
+
+/* ==========================================================================
+   Menu Buttons
+   ========================================================================== */
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.menu-secondary-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 12px 20px;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  font-size: 0.98rem;
+  letter-spacing: 0.02em;
+  transition: transform 0.18s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.btn-icon {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
+.btn--primary {
+  background: linear-gradient(180deg, #f8da8c 0%, #df9f37 62%, #bd7d1f 100%);
+  color: #191104;
+  border: 1px solid #ffe9ad;
+  box-shadow: var(--shadow-btn-primary);
+  font-size: 1.06rem;
+  min-height: 54px;
+}
+
+.btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(212, 155, 59, 0.45), inset 0 1px 0 rgba(255, 252, 238, 0.7);
+}
+
+.btn--secondary {
+  background: rgba(16, 45, 76, 0.85);
+  color: var(--text-main);
+  border: 1px solid var(--border-brass);
+  box-shadow: 0 6px 16px rgba(3, 10, 22, 0.35);
+}
+
+.btn--secondary:hover {
+  transform: translateY(-2px);
+  background: rgba(25, 65, 107, 0.92);
+  border-color: var(--brass-light);
+}
+
+.btn--ghost {
+  background: rgba(166, 216, 245, 0.08);
+  color: var(--text-muted);
+  border: 1px solid var(--border-soft);
+}
+
+.btn--ghost:hover {
+  background: rgba(166, 216, 245, 0.16);
+  color: var(--text-main);
+}
+
+.btn--small {
+  min-height: 40px;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+}
+
+/* ==========================================================================
+   Footer Readiness Bar
+   ========================================================================== */
+.ship-readiness {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(6, 20, 38, 0.65);
+  border: 1px solid var(--border-soft);
+}
+
+.readiness-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.readiness-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--text-dim);
+}
+
+.readiness-value {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--brass-light);
+}
+
+.readiness-divider {
+  width: 1px;
+  height: 26px;
+  background: var(--border-soft);
+}
+
